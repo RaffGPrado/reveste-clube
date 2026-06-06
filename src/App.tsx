@@ -7,18 +7,25 @@ import ChatScreen from './components/ChatScreen';
 import ProfileScreen from './components/ProfileScreen';
 import LoginScreen from './components/LoginScreen';
 import OnboardingScreen from './components/OnboardingScreen';
+import AvatarSelectionScreen from './components/AvatarSelectionScreen';
+import { AppProvider, useAppContext } from './context/AppContext';
 
-function App() {
-  const [isOnboarded, setIsOnboarded] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+function AppContent() {
+  const { isAuthenticated, isOnboarded, userStats, completeOnboarding } = useAppContext();
   const [currentScreen, setCurrentScreen] = useState('home');
+  const [isAvatarSelecting, setIsAvatarSelecting] = useState(false);
 
   if (!isOnboarded) {
-    return <OnboardingScreen onComplete={() => setIsOnboarded(true)} />;
+    return <OnboardingScreen onComplete={completeOnboarding} />;
   }
 
   if (!isAuthenticated) {
-    return <LoginScreen onLogin={() => setIsAuthenticated(true)} />;
+    return <LoginScreen />;
+  }
+
+  // Se logado mas sem avatar, forçar seleção
+  if (!userStats.avatar || isAvatarSelecting) {
+    return <AvatarSelectionScreen onComplete={() => setIsAvatarSelecting(false)} />;
   }
 
   const renderScreen = () => {
@@ -53,6 +60,14 @@ function App() {
         </div>
       </main>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
   );
 }
 

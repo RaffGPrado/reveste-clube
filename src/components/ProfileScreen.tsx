@@ -1,40 +1,48 @@
 import React, { useState } from 'react';
-import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight } from 'lucide-react';
+import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 
 const ProfileScreen: React.FC = () => {
+  const { items, userStats, addDonation, showToast, evaluations } = useAppContext();
   const [activeTab, setActiveTab] = useState('guarda-roupa');
-
-  const userStats = {
-    rating: 4.8,
-    totalTrades: 45,
-    totalDonations: 12,
-    totalCredits: 180,
-    level: 'Premium'
-  };
-
-  const myItems = [
-    {
-      id: 1,
-      image: 'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
-      title: 'Blusa Vintage',
-      status: 'Disponível',
-      credits: 45
-    },
-    {
-      id: 2,
-      image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
-      title: 'Jaqueta Jeans',
-      status: 'Trocada',
-      credits: 60
-    },
-    {
-      id: 3,
-      image: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg',
-      title: 'Vestido Floral',
-      status: 'Pendente',
-      credits: 55
-    }
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const mockImages = [
+    'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
+    'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
+    'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg',
+    'https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg',
+    'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg',
+    'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg'
   ];
+
+  // Form State
+  const [formData, setFormData] = useState({
+    title: '',
+    brand: '',
+    size: 'M',
+    condition: 'Excelente',
+    category: 'blusas',
+    credits: 30,
+    image: mockImages[0]
+  });
+
+  const myItems = items.filter(item => item.owner === 'Você');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    addDonation(formData);
+    setIsModalOpen(false);
+    setFormData({
+      title: '',
+      brand: '',
+      size: 'M',
+      condition: 'Excelente',
+      category: 'blusas',
+      credits: 30,
+      image: mockImages[0]
+    });
+  };
 
   return (
     <div className="space-y-8 pb-10">
@@ -46,7 +54,7 @@ const ProfileScreen: React.FC = () => {
             <div className="relative group">
               <div className="w-32 h-32 md:w-40 md:h-40 bg-white rounded-full p-2 shadow-xl border-4 border-white">
                 <img
-                  src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg"
+                  src={userStats.avatar || "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg"}
                   alt="Profile"
                   className="w-full h-full object-cover rounded-full"
                 />
@@ -58,19 +66,19 @@ const ProfileScreen: React.FC = () => {
             
             <div className="flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-black text-gray-900">Maria Santos</h1>
+                <h1 className="text-3xl font-black text-gray-900">{userStats.name}</h1>
                 <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-black uppercase flex items-center space-x-1">
                   <Award className="w-3 h-3" />
                   <span>{userStats.level}</span>
                 </span>
               </div>
-              <p className="text-gray-500 font-medium">@maria.santos • Recife, PE</p>
+              <p className="text-gray-500 font-medium">@{userStats.name.toLowerCase().replace(/\s+/g, '.')} • {userStats.location || 'Brasil'}</p>
               
               <div className="flex items-center space-x-4 pt-2">
                 <div className="flex items-center space-x-1">
                   <Star className="w-5 h-5 text-yellow-400 fill-current" />
                   <span className="font-black text-gray-900">{userStats.rating}</span>
-                  <span className="text-gray-400 text-sm">({userStats.totalTrades} trocas)</span>
+                  <span className="text-gray-400 text-sm">({userStats.trades} trocas)</span>
                 </div>
               </div>
             </div>
@@ -91,9 +99,9 @@ const ProfileScreen: React.FC = () => {
       {/* Stats Dashboard */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Créditos', value: userStats.totalCredits, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-          { label: 'Doações', value: userStats.totalDonations, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Trocas', value: userStats.totalTrades, color: 'text-purple-600', bg: 'bg-purple-50' },
+          { label: 'Créditos', value: userStats.credits, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+          { label: 'Doações', value: userStats.donations, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: 'Trocas', value: userStats.trades, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'Seguidores', value: '1.2k', color: 'text-pink-600', bg: 'bg-pink-50' },
         ].map((stat, i) => (
           <div key={i} className="bg-white p-6 rounded-3xl border border-gray-50 shadow-sm flex flex-col items-center justify-center text-center space-y-1">
@@ -134,7 +142,10 @@ const ProfileScreen: React.FC = () => {
                 <div className="flex gap-2">
                   <button className="p-2 bg-gray-50 rounded-lg text-gray-400"><List className="w-5 h-5" /></button>
                   <button className="p-2 bg-emerald-50 rounded-lg text-emerald-600"><Grid className="w-5 h-5" /></button>
-                  <button className="ml-2 bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold flex items-center space-x-2 hover:bg-emerald-600 transition-all">
+                  <button 
+                    onClick={() => setIsModalOpen(true)}
+                    className="ml-2 bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold flex items-center space-x-2 hover:bg-emerald-600 transition-all"
+                  >
                     <Plus className="w-4 h-4" />
                     <span>Adicionar Peça</span>
                   </button>
@@ -171,16 +182,138 @@ const ProfileScreen: React.FC = () => {
           )}
           
           {activeTab === 'avaliacoes' && (
-            <div className="text-center py-20 space-y-4">
-              <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
-                <Star className="w-10 h-10 text-gray-300" />
-              </div>
-              <h3 className="text-xl font-black text-gray-900">Nenhuma avaliação ainda</h3>
-              <p className="text-gray-500 max-w-xs mx-auto">Suas avaliações aparecerão aqui assim que você completar sua primeira troca!</p>
+            <div className="space-y-6">
+              {evaluations.length > 0 ? (
+                evaluations.map((evalItem) => (
+                  <div key={evalItem.id} className="bg-gray-50 rounded-3xl p-6 border border-gray-100 flex gap-4 animate-in slide-in-from-bottom-4 duration-300">
+                    <img src={evalItem.userAvatar} className="w-12 h-12 rounded-xl object-cover" alt={evalItem.userName} />
+                    <div className="flex-1 space-y-2">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-bold text-gray-900">{evalItem.userName}</h4>
+                          <div className="flex gap-0.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} className={`w-3 h-3 ${s <= evalItem.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} />
+                            ))}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{evalItem.date}</span>
+                      </div>
+                      <p className="text-sm text-gray-600 font-medium italic">"{evalItem.comment}"</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-20 space-y-4">
+                  <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
+                    <Star className="w-10 h-10 text-gray-300" />
+                  </div>
+                  <h3 className="text-xl font-black text-gray-900">Nenhuma avaliação ainda</h3>
+                  <p className="text-gray-500 max-w-xs mx-auto">Suas avaliações aparecerão aqui assim que você completar sua primeira troca!</p>
+                </div>
+              )}
             </div>
           )}
         </div>
       </div>
+
+      {/* Donation Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-300">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+              <h2 className="text-2xl font-black text-gray-900">Doar nova peça</h2>
+              <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-8 space-y-6">
+              <div className="space-y-3">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Escolha uma imagem (Simulação)</label>
+                <div className="grid grid-cols-6 gap-2">
+                  {mockImages.map((img, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setFormData({...formData, image: img})}
+                      className={`relative aspect-square rounded-xl overflow-hidden border-4 transition-all ${
+                        formData.image === img ? 'border-emerald-500 scale-95 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={img} className="w-full h-full object-cover" alt="Opção" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">O que você vai doar?</label>
+                <input
+                  required
+                  type="text"
+                  placeholder="Ex: Blusa Floral, Calça Jeans..."
+                  className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                  value={formData.title}
+                  onChange={e => setFormData({...formData, title: e.target.value})}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Marca</label>
+                  <input
+                    type="text"
+                    placeholder="Ex: Zara, Nike..."
+                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                    value={formData.brand}
+                    onChange={e => setFormData({...formData, brand: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Tamanho</label>
+                  <select 
+                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium appearance-none"
+                    value={formData.size}
+                    onChange={e => setFormData({...formData, size: e.target.value})}
+                  >
+                    <option>PP</option>
+                    <option>P</option>
+                    <option>M</option>
+                    <option>G</option>
+                    <option>GG</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Condição</label>
+                <div className="flex gap-2">
+                  {['Nova', 'Excelente', 'Muito bom'].map(c => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setFormData({...formData, condition: c})}
+                      className={`flex-1 py-3 rounded-xl text-xs font-bold transition-all ${
+                        formData.condition === c ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-emerald-100 hover:bg-emerald-700 hover:translate-y-[-2px] active:translate-y-0 transition-all"
+              >
+                PUBLICAR E GANHAR CRÉDITOS
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

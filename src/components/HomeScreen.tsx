@@ -1,47 +1,31 @@
 import React from 'react';
 import { Search, Plus, Heart, MessageCircle, Star, ArrowRight } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 
 const HomeScreen: React.FC = () => {
-  const featuredItems = [
-    {
-      id: 1,
-      image: 'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
-      title: 'Blusa Vintage',
-      size: 'M',
-      credits: 45,
-      owner: 'Ana Silva',
-      rating: 4.8,
-      condition: 'Excelente'
-    },
-    {
-      id: 2,
-      image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
-      title: 'Jaqueta Jeans',
-      size: 'G',
-      credits: 60,
-      owner: 'Maria Santos',
-      rating: 5.0,
-      condition: 'Nova'
-    },
-    {
-      id: 3,
-      image: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg',
-      title: 'Vestido Floral',
-      size: 'P',
-      credits: 55,
-      owner: 'Julia Costa',
-      rating: 4.9,
-      condition: 'Muito bom'
-    }
-  ];
+  const { items, userStats, toggleLike } = useAppContext();
+  
+  // Featured items: slice of available items that are not owned by "Você"
+  const featuredItems = items
+    .filter(item => item.status === 'Disponível' && item.owner !== 'Você')
+    .slice(0, 3);
 
   return (
     <div className="space-y-8">
       {/* Header e Search Barra (Desktop) */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-500">Bem-vinda de volta, Maria! 👋</p>
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+              userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
+              userStats.level === 'Plus' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' :
+              'bg-gray-50 text-gray-500 border-gray-200'
+            }`}>
+              Membro {userStats.level}
+            </span>
+          </div>
+          <p className="text-gray-500">Bem-vinda de volta, {userStats.name.split(' ')[0]}! 👋</p>
         </div>
         
         <div className="relative flex-1 md:max-w-md">
@@ -59,7 +43,7 @@ const HomeScreen: React.FC = () => {
         <div className="bg-emerald-600 rounded-3xl p-6 text-white shadow-lg shadow-emerald-100 flex justify-between items-center relative overflow-hidden group">
           <div className="relative z-10">
             <p className="text-emerald-100 text-sm font-medium mb-1">Seu Saldo</p>
-            <h3 className="text-3xl font-bold">180 Créditos</h3>
+            <h3 className="text-3xl font-bold">{userStats.credits} Créditos</h3>
             <button className="mt-4 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-sm transition-colors flex items-center space-x-2">
               <span>Recarregar</span>
               <ArrowRight className="w-4 h-4" />
@@ -74,7 +58,7 @@ const HomeScreen: React.FC = () => {
           </div>
           <div>
             <p className="text-gray-500 text-sm">Peças Doadas</p>
-            <h3 className="text-xl font-bold text-gray-900">12 Itens</h3>
+            <h3 className="text-xl font-bold text-gray-900">{userStats.donations} Itens</h3>
           </div>
         </div>
 
@@ -108,8 +92,11 @@ const HomeScreen: React.FC = () => {
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <button className="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur-sm rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-sm">
-                  <Heart className="w-5 h-5" />
+                <button 
+                  onClick={() => toggleLike(item.id)}
+                  className="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur-sm rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-sm z-10"
+                >
+                  <Heart className={`w-5 h-5 ${item.liked ? 'text-red-500 fill-current' : ''}`} />
                 </button>
                 <div className="absolute bottom-4 left-4">
                   <span className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-emerald-600 shadow-sm">

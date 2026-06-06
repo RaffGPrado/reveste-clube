@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Filter, Search, Heart, Star, ShoppingBag } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 
 const MarketplaceScreen: React.FC = () => {
+  const { items, toggleLike, tradeItem, userStats, showToast, submitEvaluation } = useAppContext();
   const [selectedFilter, setSelectedFilter] = useState('todos');
   
+  const [evaluatingItem, setEvaluatingItem] = useState<{id: number, title: string, owner: string} | null>(null);
+  const [evalRating, setEvalRating] = useState(5);
+  const [evalComment, setEvalComment] = useState('');
+
   const filters = [
     { id: 'todos', label: 'Todos' },
     { id: 'blusas', label: 'Blusas' },
@@ -12,97 +18,49 @@ const MarketplaceScreen: React.FC = () => {
     { id: 'acessorios', label: 'Acessórios' }
   ];
 
-  const items = [
-    {
-      id: 1,
-      image: 'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
-      title: 'Blusa Vintage',
-      brand: 'Zara',
-      size: 'M',
-      credits: 45,
-      owner: 'Ana Silva',
-      rating: 4.8,
-      condition: 'Excelente',
-      category: 'blusas',
-      liked: false
-    },
-    {
-      id: 2,
-      image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
-      title: 'Jaqueta Jeans',
-      brand: 'Levi\'s',
-      size: 'G',
-      credits: 60,
-      owner: 'Maria Santos',
-      rating: 5.0,
-      condition: 'Nova',
-      category: 'blusas',
-      liked: true
-    },
-    {
-      id: 3,
-      image: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg',
-      title: 'Vestido Floral',
-      brand: 'H&M',
-      size: 'P',
-      credits: 55,
-      owner: 'Julia Costa',
-      rating: 4.9,
-      condition: 'Muito bom',
-      category: 'vestidos',
-      liked: false
-    },
-    {
-      id: 4,
-      image: 'https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg',
-      title: 'Calça Social',
-      brand: 'Renner',
-      size: 'M',
-      credits: 40,
-      owner: 'Carlos Lima',
-      rating: 4.7,
-      condition: 'Excelente',
-      category: 'calcas',
-      liked: false
-    },
-    {
-      id: 5,
-      image: 'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg',
-      title: 'Bolsa de Couro',
-      brand: 'Arezzo',
-      size: 'Único',
-      credits: 80,
-      owner: 'Fernanda Souza',
-      rating: 4.8,
-      condition: 'Excelente',
-      category: 'acessorios',
-      liked: true
-    },
-    {
-      id: 6,
-      image: 'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg',
-      title: 'Camiseta Básica',
-      brand: 'C&A',
-      size: 'G',
-      credits: 25,
-      owner: 'Pedro Oliveira',
-      rating: 4.5,
-      condition: 'Bom',
-      category: 'blusas',
-      liked: false
-    }
-  ];
+  const filteredItems = items.filter(item => {
+    const matchesFilter = selectedFilter === 'todos' || item.category === selectedFilter;
+    const isAvailable = item.status === 'Disponível';
+    const isNotMine = item.owner !== 'Você'; 
+    return matchesFilter && isAvailable && isNotMine;
+  });
 
-  const filteredItems = selectedFilter === 'todos' 
-    ? items 
-    : items.filter(item => item.category === selectedFilter);
+  const handleTrade = (id: number, title: string, owner: string) => {
+    const success = tradeItem(id);
+    if (success) {
+      showToast(`Sucesso! Você adquiriu: ${title}.`, 'success');
+      setEvaluatingItem({ id, title, owner });
+    } else {
+      showToast('Ops! Saldo de créditos insuficiente.', 'error');
+    }
+  };
+
+  const handleFinishEval = () => {
+    if (evaluatingItem) {
+      submitEvaluation({
+        userName: evaluatingItem.owner,
+        userAvatar: `https://i.pravatar.cc/100?u=${evaluatingItem.owner.replace(' ', '')}`,
+        rating: evalRating,
+        comment: evalComment || 'Troca excelente!'
+      });
+      setEvaluatingItem(null);
+      setEvalComment('');
+      setEvalRating(5);
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Search and Filters Header */}
       <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold text-gray-900">Marketplace</h1>
+          <div className="flex items-center justify-between md:justify-start gap-4">
+            <h1 className="text-3xl font-bold text-gray-900">Marketplace</h1>
+            <div className="bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-100">
+              <span className="text-xs text-emerald-600 font-bold uppercase tracking-wider block">Seu Saldo</span>
+              <span className="text-lg font-black text-emerald-700">{userStats.credits} ₹</span>
+            </div>
+          </div>
           
           <div className="relative flex-1 md:max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -147,7 +105,10 @@ const MarketplaceScreen: React.FC = () => {
                 alt={item.title}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
               />
-              <button className="absolute top-4 right-4 p-2.5 bg-white/90 backdrop-blur-md rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-lg">
+              <button 
+                onClick={() => toggleLike(item.id)}
+                className="absolute top-4 right-4 p-2.5 bg-white/90 backdrop-blur-md rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-lg z-10"
+              >
                 <Heart className={`w-5 h-5 ${item.liked ? 'text-red-500 fill-current' : ''}`} />
               </button>
               
@@ -162,7 +123,10 @@ const MarketplaceScreen: React.FC = () => {
               </div>
 
               <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                <button className="w-full bg-emerald-500 text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-emerald-600 transition-colors">
+                <button 
+                  onClick={() => handleTrade(item.id, item.title, item.owner)}
+                  className="w-full bg-emerald-500 text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-emerald-600 transition-colors"
+                >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Trocar Agora</span>
                 </button>
@@ -189,7 +153,7 @@ const MarketplaceScreen: React.FC = () => {
                 </div>
                 <div className="flex -space-x-2">
                   <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                    <img src={`https://i.pravatar.cc/100?u=${item.owner}`} alt={item.owner} />
+                    <img src={`https://i.pravatar.cc/100?u=${item.owner.replace(' ', '')}`} alt={item.owner} />
                   </div>
                 </div>
               </div>
@@ -198,12 +162,66 @@ const MarketplaceScreen: React.FC = () => {
         ))}
       </div>
 
+      {filteredItems.length === 0 && (
+        <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
+          <ShoppingBag className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-gray-400">Nenhum tesouro encontrado aqui...</h3>
+          <p className="text-gray-400">Tente mudar o filtro ou voltar mais tarde!</p>
+        </div>
+      )}
+
       {/* Pagination / Load More */}
       <div className="flex justify-center pt-8">
         <button className="px-8 py-4 bg-white border-2 border-emerald-500 text-emerald-600 rounded-2xl font-black hover:bg-emerald-500 hover:text-white transition-all duration-300 shadow-lg shadow-emerald-100">
           Carregar mais tesouros
         </button>
       </div>
+
+      {/* Evaluation Modal */}
+      {evaluatingItem && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-md p-8 space-y-8 animate-in zoom-in duration-300">
+            <div className="text-center space-y-2">
+              <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Star className="w-10 h-10 text-emerald-500 fill-current" />
+              </div>
+              <h2 className="text-2xl font-black text-gray-900">Avalie sua troca!</h2>
+              <p className="text-gray-500 font-medium">Como foi sua experiência com <b>{evaluatingItem.owner}</b> ao adquirir a peça <b>{evaluatingItem.title}</b>?</p>
+            </div>
+
+            <div className="space-y-6">
+              <div className="flex justify-center gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button 
+                    key={star} 
+                    onClick={() => setEvalRating(star)}
+                    className="transition-transform active:scale-90"
+                  >
+                    <Star className={`w-10 h-10 ${star <= evalRating ? 'text-yellow-400 fill-current' : 'text-gray-200'}`} />
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Comentário (Opcional)</label>
+                <textarea
+                  placeholder="Conte-nos o que achou..."
+                  className="w-full px-5 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition-all font-medium h-32 resize-none"
+                  value={evalComment}
+                  onChange={e => setEvalComment(e.target.value)}
+                />
+              </div>
+
+              <button
+                onClick={handleFinishEval}
+                className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all"
+              >
+                ENVIAR AVALIAÇÃO
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

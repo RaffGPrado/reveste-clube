@@ -1,5 +1,7 @@
 import React from 'react';
 import { Home, Search, MessageCircle, User, Coins, LogOut } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+import logo from '../assets/logo.png';
 
 interface NavigationProps {
   currentScreen: string;
@@ -7,6 +9,7 @@ interface NavigationProps {
 }
 
 const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }) => {
+  const { logout } = useAppContext();
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'marketplace', label: 'Explorar', icon: Search },
@@ -20,13 +23,11 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
       {/* Sidebar para Desktop (md+) */}
       <aside className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-gray-200 z-50">
         <div className="p-8 border-b border-gray-100">
-          <h1 className="text-2xl font-bold text-emerald-600 flex items-center space-x-2">
-            <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-              <span className="text-white text-lg">R</span>
-            </div>
-            <span>ReVeSte</span>
-          </h1>
+          <div className="flex items-center space-x-3">
+            <img src={logo} className="w-auto h-12 object-contain" alt="ReVeSte Logo" />
+          </div>
         </div>
+
 
         <nav className="flex-1 p-4 space-y-2">
           {navItems.map((item) => {
@@ -54,7 +55,10 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
         </nav>
 
         <div className="p-4 border-t border-gray-100">
-          <button className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-500 transition-all">
+          <button 
+            onClick={logout}
+            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-500 transition-all"
+          >
             <LogOut className="w-5 h-5" />
             <span>Sair</span>
           </button>

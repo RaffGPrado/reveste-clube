@@ -1,161 +1,207 @@
-import React, { useState } from 'react';
-import { Search, Send, Image as ImageIcon, MapPin, Phone, Video, MoreVertical, ChevronLeft } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, Send, User, MoreVertical, Phone, Video, Image as ImageIcon, Smile, ArrowLeft } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+
+interface Message {
+  id: number;
+  text: string;
+  sender: 'me' | 'other';
+  time: string;
+}
+
+interface Chat {
+  id: number;
+  userName: string;
+  userAvatar: string;
+  lastMessage: string;
+  time: string;
+  unread?: number;
+  messages: Message[];
+}
+
+const INITIAL_CHATS: Chat[] = [
+  {
+    id: 1,
+    userName: 'Ana Silva',
+    userAvatar: 'https://i.pravatar.cc/150?u=ana',
+    lastMessage: 'A blusa ainda está disponível?',
+    time: '14:20',
+    unread: 2,
+    messages: [
+      { id: 1, text: 'Olá! Tudo bem?', sender: 'other', time: '14:15' },
+      { id: 2, text: 'Vi que você doou uma blusa vintage linda!', sender: 'other', time: '14:16' },
+      { id: 3, text: 'A blusa ainda está disponível?', sender: 'other', time: '14:20' },
+    ]
+  },
+  {
+    id: 2,
+    userName: 'Julia Costa',
+    userAvatar: 'https://i.pravatar.cc/150?u=julia',
+    lastMessage: 'Combinado! Te aviso quando postar.',
+    time: 'Ontem',
+    messages: [
+      { id: 1, text: 'Oi! Já confirmei a troca da saia.', sender: 'me', time: '10:00' },
+      { id: 2, text: 'Combinado! Te aviso quando postar.', sender: 'other', time: '10:30' },
+    ]
+  },
+  {
+    id: 3,
+    userName: 'Carlos Lima',
+    userAvatar: 'https://i.pravatar.cc/150?u=carlos',
+    lastMessage: 'O tamanho M é forma grande?',
+    time: 'Segunda',
+    messages: [
+      { id: 1, text: 'O tamanho M é forma grande?', sender: 'other', time: '16:00' },
+    ]
+  }
+];
 
 const ChatScreen: React.FC = () => {
-  const [selectedChat, setSelectedChat] = useState<number | null>(1);
-  const [message, setMessage] = useState('');
+  const { userStats, chats, sendChatMessage, markChatAsRead } = useAppContext();
+  const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
+  const [newMessage, setNewMessage] = useState('');
+  const [searchTerm, setSearchName] = useState('');
 
-  const chats = [
-    {
-      id: 1,
-      name: 'Ana Silva',
-      avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg',
-      lastMessage: 'A blusa chegou perfeita! Obrigada 😊',
-      time: '10:30',
-      unread: 0,
-      online: true,
-      item: 'Blusa Vintage'
-    },
-    {
-      id: 2,
-      name: 'Maria Santos',
-      avatar: 'https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg',
-      lastMessage: 'Quando você pode enviar a jaqueta?',
-      time: '09:15',
-      unread: 2,
-      online: false,
-      item: 'Jaqueta Jeans'
-    },
-    {
-      id: 3,
-      name: 'Julia Costa',
-      avatar: 'https://images.pexels.com/photos/762020/pexels-photo-762020.jpeg',
-      lastMessage: 'Posso ver mais fotos do vestido?',
-      time: 'Ontem',
-      unread: 1,
-      online: true,
-      item: 'Vestido Floral'
-    }
-  ];
+  const selectedChat = chats.find(c => c.id === selectedChatId);
 
-  const messages = [
-    { id: 1, senderId: 1, text: 'Oi! Tenho interesse na blusa vintage.', time: '09:30', type: 'text' },
-    { id: 2, senderId: 'me', text: 'Oi Ana! Sim, está em excelente estado.', time: '09:32', type: 'text' },
-    { id: 3, senderId: 1, text: 'Perfeita! Aceito a troca.', time: '10:30', type: 'text' },
-  ];
+  const handleSelectChat = (id: number) => {
+    setSelectedChatId(id);
+    markChatAsRead(id);
+  };
 
-  const selectedChatData = chats.find(chat => chat.id === selectedChat);
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !selectedChatId) return;
+
+    sendChatMessage(selectedChatId, newMessage);
+    setNewMessage('');
+  };
+
+  const filteredChats = chats.filter(c => 
+    c.userName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden flex h-[calc(100vh-8rem)] md:h-[calc(100vh-4rem)]">
-      {/* Sidebar de Chats */}
-      <div className={`${selectedChat ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-gray-100`}>
-        <div className="p-6 border-b border-gray-50">
-          <h1 className="text-2xl font-black text-gray-900 mb-4">Mensagens</h1>
+    <div className="h-[calc(100vh-120px)] md:h-[calc(100vh-64px)] bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex">
+      
+      {/* Sidebar de Conversas */}
+      <div className={`${selectedChatId ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-gray-100`}>
+        <div className="p-6 space-y-4">
+          <h1 className="text-2xl font-black text-gray-900">Mensagens</h1>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
               placeholder="Buscar conversas..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition-all text-sm font-medium"
+              value={searchTerm}
+              onChange={e => setSearchName(e.target.value)}
             />
           </div>
         </div>
-        
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {chats.map((chat) => (
+
+        <div className="flex-1 overflow-y-auto">
+          {filteredChats.map(chat => (
             <button
               key={chat.id}
-              onClick={() => setSelectedChat(chat.id)}
-              className={`w-full flex items-center space-x-3 p-4 rounded-[1.5rem] transition-all ${
-                selectedChat === chat.id ? 'bg-emerald-50' : 'hover:bg-gray-50'
-              }`}
+              onClick={() => handleSelectChat(chat.id)}
+              className={`w-full p-4 flex items-center gap-4 transition-colors hover:bg-emerald-50/50 ${selectedChatId === chat.id ? 'bg-emerald-50' : ''}`}
             >
-              <div className="relative shrink-0">
-                <img src={chat.avatar} alt={chat.name} className="w-12 h-12 rounded-full object-cover" />
-                {chat.online && <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
+              <div className="relative flex-shrink-0">
+                <img src={chat.userAvatar} className="w-14 h-14 rounded-2xl object-cover" alt={chat.userName} />
+                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
               </div>
               <div className="flex-1 text-left min-w-0">
-                <div className="flex justify-between items-start">
-                  <span className="font-bold text-gray-900 truncate">{chat.name}</span>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">{chat.time}</span>
+                <div className="flex justify-between items-baseline mb-1">
+                  <h3 className="font-bold text-gray-900 truncate">{chat.userName}</h3>
+                  <span className="text-[10px] font-black text-gray-400 uppercase">{chat.time}</span>
                 </div>
-                <p className="text-xs text-gray-500 truncate">{chat.lastMessage}</p>
+                <p className={`text-sm truncate ${chat.unread && chat.unread > 0 ? 'text-gray-900 font-bold' : 'text-gray-400 font-medium'}`}>
+                  {chat.lastMessage}
+                </p>
               </div>
-              {chat.unread > 0 && (
-                <div className="w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center shrink-0">
+              {chat.unread && chat.unread > 0 ? (
+                <div className="w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center">
                   <span className="text-[10px] text-white font-black">{chat.unread}</span>
                 </div>
-              )}
+              ) : null}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Janela de Chat */}
-      <div className={`${!selectedChat ? 'hidden md:flex' : 'flex'} flex-1 flex-col bg-gray-50/30`}>
-        {selectedChatData ? (
+      {/* Área do Chat */}
+      <div className={`${!selectedChatId ? 'hidden md:flex' : 'flex'} flex-1 flex-col bg-gray-50`}>
+        {selectedChat ? (
           <>
-            <div className="p-4 md:p-6 bg-white border-b border-gray-100 flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <button onClick={() => setSelectedChat(null)} className="md:hidden p-2 -ml-2">
-                  <ChevronLeft className="w-6 h-6 text-gray-400" />
+            {/* Header do Chat */}
+            <div className="p-4 bg-white border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setSelectedChatId(null)} className="md:hidden p-2 hover:bg-gray-50 rounded-xl">
+                  <ArrowLeft className="w-6 h-6 text-gray-900" />
                 </button>
-                <img src={selectedChatData.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
+                <img src={selectedChat.userAvatar} className="w-10 h-10 rounded-xl object-cover" alt="Avatar" />
                 <div>
-                  <h2 className="font-black text-gray-900 leading-tight">{selectedChatData.name}</h2>
-                  <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Troca: {selectedChatData.item}</p>
+                  <h3 className="font-bold text-gray-900 leading-none">{selectedChat.userName}</h3>
+                  <span className="text-[10px] text-green-500 font-black uppercase tracking-widest">Online</span>
                 </div>
               </div>
-              <div className="flex items-center space-x-1 md:space-x-3">
+              <div className="flex items-center gap-2">
                 <button className="p-2 text-gray-400 hover:text-emerald-500 transition-colors"><Phone className="w-5 h-5" /></button>
                 <button className="p-2 text-gray-400 hover:text-emerald-500 transition-colors"><Video className="w-5 h-5" /></button>
-                <button className="p-2 text-gray-400 hover:text-emerald-500 transition-colors"><MoreVertical className="w-5 h-5" /></button>
+                <button className="p-2 text-gray-400 hover:text-gray-600"><MoreVertical className="w-5 h-5" /></button>
               </div>
             </div>
 
+            {/* Mensagens */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {messages.map((msg) => (
-                <div key={msg.id} className={`flex ${msg.senderId === 'me' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[75%] px-5 py-3 rounded-2xl ${
-                    msg.senderId === 'me'
-                      ? 'bg-emerald-500 text-white rounded-tr-none shadow-md shadow-emerald-100'
-                      : 'bg-white text-gray-800 rounded-tl-none border border-gray-100'
+              {selectedChat.messages.map(msg => (
+                <div key={msg.id} className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[75%] px-4 py-3 rounded-2xl shadow-sm space-y-1 ${
+                    msg.sender === 'me' 
+                      ? 'bg-emerald-600 text-white rounded-tr-none' 
+                      : 'bg-white text-gray-900 rounded-tl-none border border-gray-100'
                   }`}>
-                    <p className="text-sm font-medium">{msg.text}</p>
-                    <span className={`text-[10px] mt-1 block ${msg.senderId === 'me' ? 'text-emerald-100' : 'text-gray-400'} font-bold`}>
-                      {msg.time}
-                    </span>
+                    <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
+                    <p className={`text-[10px] text-right font-bold uppercase opacity-60`}>{msg.time}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="p-4 md:p-6 bg-white border-t border-gray-100">
-              <div className="flex items-center space-x-3">
-                <button className="p-2 text-gray-400 hover:text-emerald-500 transition-colors"><ImageIcon className="w-5 h-5" /></button>
-                <div className="flex-1 relative">
-                  <input
-                    type="text"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Escreva sua mensagem..."
-                    className="w-full pl-4 pr-12 py-3 bg-gray-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-emerald-500 transition-all"
-                  />
-                  <button className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors">
-                    <Send className="w-4 h-4" />
-                  </button>
+            {/* Input de Mensagem */}
+            <div className="p-4 bg-white border-t border-gray-100">
+              <form onSubmit={handleSendMessage} className="flex items-center gap-3">
+                <div className="flex gap-1">
+                  <button type="button" className="p-2 text-gray-400 hover:text-emerald-500"><ImageIcon className="w-6 h-6" /></button>
+                  <button type="button" className="p-2 text-gray-400 hover:text-emerald-500"><Smile className="w-6 h-6" /></button>
                 </div>
-              </div>
+                <input
+                  type="text"
+                  placeholder="Digite sua mensagem..."
+                  className="flex-1 bg-gray-50 border-none rounded-2xl px-5 py-3 focus:ring-2 focus:ring-emerald-500 transition-all font-medium"
+                  value={newMessage}
+                  onChange={e => setNewMessage(e.target.value)}
+                />
+                <button 
+                  type="submit"
+                  disabled={!newMessage.trim()}
+                  className="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100 disabled:opacity-50"
+                >
+                  <Send className="w-5 h-5" />
+                </button>
+              </form>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-10 space-y-4">
-            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center">
-              <MessageCircle className="w-10 h-10 text-gray-200" />
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-12 space-y-4">
+            <div className="w-24 h-24 bg-white rounded-[2rem] flex items-center justify-center shadow-xl shadow-emerald-100">
+              <Send className="w-10 h-10 text-emerald-500" />
             </div>
-            <h3 className="text-xl font-black text-gray-900">Suas Conversas</h3>
-            <p className="text-gray-500 max-w-xs">Selecione uma conversa ao lado para começar a negociar seus tesouros!</p>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black text-gray-900">Seu Chat ReVeSte</h2>
+              <p className="text-gray-500 max-w-xs font-medium">Escolha uma conversa ao lado para combinar os detalhes da sua próxima troca!</p>
+            </div>
           </div>
         )}
       </div>

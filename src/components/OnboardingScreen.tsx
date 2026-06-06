@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronRight, Recycle, Heart, Coins, Users, ArrowRight } from 'lucide-react';
+import fullLogo from '../assets/full_logo.jpg';
 
 interface OnboardingScreenProps {
   onComplete: () => void;
@@ -10,8 +11,8 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
 
   const slides = [
     {
-      icon: <Recycle className="w-16 h-16 md:w-20 md:h-20 text-emerald-500" />,
-      title: "Doe suas roupas",
+      image: fullLogo,
+      title: "Seja ReVeSte",
       description: "Transforme peças que você não usa mais em créditos para novas descobertas. É moda circular na prática.",
       color: "bg-emerald-50",
       accent: "text-emerald-600"
@@ -46,8 +47,12 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
         
         {/* Lado Esquerdo - Imagem/Ilustração Adaptativa */}
         <div className={`relative aspect-square rounded-[3rem] ${slides[currentSlide].color} flex items-center justify-center transition-colors duration-500 overflow-hidden group`}>
-          <div className="transform group-hover:scale-110 transition-transform duration-700">
-            {slides[currentSlide].icon}
+          <div className="w-full h-full p-8 transform group-hover:scale-110 transition-transform duration-700 flex items-center justify-center">
+            {slides[currentSlide].image ? (
+              <img src={slides[currentSlide].image} className="w-full h-full object-cover rounded-3xl shadow-xl" alt="ReVeSte Brand" />
+            ) : (
+              slides[currentSlide].icon
+            )}
           </div>
           {/* Decoração Flutuante */}
           <div className="absolute top-10 left-10 w-4 h-4 rounded-full bg-white shadow-sm animate-bounce"></div>

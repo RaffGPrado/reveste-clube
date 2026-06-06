@@ -1,17 +1,31 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+import fullLogo from '../assets/full_logo.jpg';
 
-interface LoginScreenProps {
-  onLogin: () => void;
-}
-
-const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
+const LoginScreen: React.FC = () => {
+  const { login, signup, showToast } = useAppContext();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [location, setLocation] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    if (isLogin) {
+      const success = login(email);
+      if (!success) {
+        showToast('Usuário não encontrado! Por favor, cadastre-se.', 'error');
+      }
+    } else {
+      signup({ name, email, location });
+      showToast(`Bem-vinda, ${name}! Quase lá...`, 'success');
+      // A mudança no estado global do contexto (isAuthenticated) 
+      // fará o App.tsx trocar a tela automaticamente.
+    }
   };
 
   return (
@@ -19,8 +33,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
       {/* Lado Esquerdo - Visual (Desktop) */}
       <div className="hidden md:flex md:w-1/2 bg-emerald-600 p-12 flex-col justify-between relative overflow-hidden">
         <div className="relative z-10">
-          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-xl">
-            <span className="text-emerald-600 text-2xl font-black">R</span>
+          <div className="mb-12">
+            <img src={fullLogo} className="w-full max-w-[280px] rounded-3xl shadow-2xl border-4 border-white/20" alt="ReVeSte Full Logo" />
           </div>
           <h1 className="text-5xl font-black text-white leading-tight mb-6">
             Sua jornada na moda <br /> sustentável começa aqui.
@@ -33,7 +47,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
         <div className="relative z-10 flex items-center space-x-4 text-emerald-100 font-bold">
           <div className="flex -space-x-3">
             {[1,2,3,4].map(i => (
-              <img key={i} src={`https://i.pravatar.cc/100?u=${i}`} className="w-10 h-10 rounded-full border-2 border-emerald-600" />
+              <img key={i} src={`https://i.pravatar.cc/100?u=${i}`} className="w-10 h-10 rounded-full border-2 border-emerald-600" alt="Avatar" />
             ))}
           </div>
           <span>+2.000 membros já estão trocando!</span>
@@ -80,6 +94,23 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {!isLogin && (
+              <div className="space-y-1">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Nome Completo</label>
+                <div className="relative group">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                  <input
+                    type="text"
+                    placeholder="Seu nome"
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="space-y-1">
               <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">E-mail</label>
               <div className="relative group">
@@ -89,9 +120,28 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
                   placeholder="exemplo@email.com"
                   className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
             </div>
+
+            {!isLogin && (
+              <div className="space-y-1">
+                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Localização</label>
+                <div className="relative group">
+                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                  <input
+                    type="text"
+                    placeholder="Ex: Recife, PE"
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                    required
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="space-y-1">
               <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Senha</label>
@@ -102,6 +152,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
                   placeholder="••••••••"
                   className="w-full pl-12 pr-12 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
                   required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
