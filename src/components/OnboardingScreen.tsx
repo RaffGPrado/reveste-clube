@@ -6,10 +6,19 @@ interface OnboardingScreenProps {
   onComplete: () => void;
 }
 
+interface Slide {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  color: string;
+  accent: string;
+  image?: string;
+}
+
 const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const slides = [
+  const slides: Slide[] = [
     {
       icon: <Recycle className="w-16 h-16 md:w-20 md:h-20 text-olive" />,
       title: "Doe suas roupas",

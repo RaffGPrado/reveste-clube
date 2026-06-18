@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { CheckCircle, AlertCircle, Info, X } from 'lucide-react';
 
 // --- Interfaces ---
@@ -336,7 +337,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setItems(prev => [item, ...prev]);
     
     // Move side effects out of render phase
-    const getRandomChat = (itemId: number, itemTitle: string, itemBrand: string, itemSize: string) => {
+    const getRandomChat = (_itemId: number, itemTitle: string, itemBrand: string, itemSize: string) => {
       const randomName = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)];
       const isFemale = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Mariana Rocha'].includes(randomName);
       return {
@@ -347,14 +348,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         time: 'Agora',
         unread: 1,
         messages: [
-          { id: 1, text: `Olá! Vi sua peça "${itemTitle}" da marca "${itemBrand}" (Tam. ${itemSize}).`, sender: 'other', time: 'Agora' },
-          { id: 2, text: 'Gostaria de saber se o real estado dela é esse mesmo, teria mais fotos?', sender: 'other', time: 'Agora' },
-          { id: 3, text: '--- CONVERSA SIMULADA (PROTÓTIPO) ---', sender: 'other', time: 'Agora' },
+          { id: 1, text: `Olá! Vi sua peça "${itemTitle}" da marca "${itemBrand}" (Tam. ${itemSize}).`, sender: 'other' as const, time: 'Agora' },
+          { id: 2, text: 'Gostaria de saber se o real estado dela é esse mesmo, teria mais fotos?', sender: 'other' as const, time: 'Agora' },
+          { id: 3, text: '--- CONVERSA SIMULADA (PROTÓTIPO) ---', sender: 'other' as const, time: 'Agora' },
         ]
       };
     };
 
-    const newChat = getRandomChat(item.id, item.title, item.brand, item.size);
+    const newChat = getRandomChat(item.id, item.title, item.brand || 'Marca', item.size);
     setChats(prev => [newChat, ...prev]);
     
     if (currentUserEmail) {
