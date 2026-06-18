@@ -1,6 +1,6 @@
-# Project Overview: ReVeSte (reveste-clube)
+# Project Overview: ReVeste Clube
 
-**ReVeSte** is a circular fashion platform designed to facilitate sustainable clothing swaps among users. It utilizes a credit-based system where members can donate items to earn credits and use those credits to acquire "new" pre-loved pieces. The application is built as a responsive web app with a mobile-first approach.
+**ReVeste Clube** is a circular fashion platform designed to facilitate sustainable clothing swaps among users. It utilizes a credit-based system where members can donate items to earn credits and use those credits to acquire "new" pre-loved pieces. The application is built as a responsive web app with a mobile-first approach.
 
 ## Tech Stack
 

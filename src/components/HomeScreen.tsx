@@ -1,14 +1,24 @@
 import React from 'react';
-import { Search, Plus, Heart, MessageCircle, Star, ArrowRight } from 'lucide-react';
+import { Plus, MessageCircle, Star, ArrowRight, Heart } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 
 const HomeScreen: React.FC = () => {
-  const { items, userStats, toggleLike } = useAppContext();
-  
+  const { items, userStats, toggleLike, setCurrentScreen, tradeItem, showToast } = useAppContext();
+
   // Featured items: slice of available items that are not owned by "Você"
   const featuredItems = items
     .filter(item => item.status === 'Disponível' && item.owner !== 'Você')
     .slice(0, 3);
+
+  const handleTrade = (id: number) => {
+    const success = tradeItem(id);
+    if (success) {
+      showToast('Troca solicitada com sucesso!', 'success');
+      setCurrentScreen('chat'); // Redirecionar para o chat para combinar
+    } else {
+      showToast('Créditos insuficientes para esta troca.', 'error');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -16,35 +26,35 @@ const HomeScreen: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
-              userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
-              userStats.level === 'Plus' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' :
-              'bg-gray-50 text-gray-500 border-gray-200'
-            }`}>
+            <h1 className="text-3xl font-bold text-navy">Dashboard</h1>
+            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
+              userStats.level === 'Plus' ? 'bg-olive/10 text-olive border-olive/20' :
+                'bg-offwhite text-graphite/60 border-gray-200'
+              }`}>
               Membro {userStats.level}
             </span>
           </div>
-          <p className="text-gray-500">Bem-vinda de volta, {userStats.name.split(' ')[0]}! 👋</p>
+          <p className="text-graphite">Seja bem vindo, {userStats.name.split(' ')[0]}! </p>
         </div>
-        
+
         <div className="relative flex-1 md:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
             placeholder="O que você está procurando hoje?"
-            className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all shadow-sm"
+            className="w-full px-6 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-olive focus:outline-none transition-all shadow-sm"
           />
         </div>
       </div>
 
       {/* Grid de Estatísticas Rápidas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-emerald-600 rounded-3xl p-6 text-white shadow-lg shadow-emerald-100 flex justify-between items-center relative overflow-hidden group">
+        <div className="bg-olive rounded-3xl p-6 text-white shadow-lg shadow-olive/20 flex justify-between items-center relative overflow-hidden group">
           <div className="relative z-10">
-            <p className="text-emerald-100 text-sm font-medium mb-1">Seu Saldo</p>
+            <p className="text-white/80 text-sm font-medium mb-1">Seu Saldo</p>
             <h3 className="text-3xl font-bold">{userStats.credits} Créditos</h3>
-            <button className="mt-4 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-sm transition-colors flex items-center space-x-2">
+            <button 
+              onClick={() => setCurrentScreen('credits')}
+              className="mt-4 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-sm transition-colors flex items-center space-x-2">
               <span>Recarregar</span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -57,8 +67,8 @@ const HomeScreen: React.FC = () => {
             <Plus className="text-blue-600 w-6 h-6" />
           </div>
           <div>
-            <p className="text-gray-500 text-sm">Peças Doadas</p>
-            <h3 className="text-xl font-bold text-gray-900">{userStats.donations} Itens</h3>
+            <p className="text-graphite text-sm">Peças Doadas</p>
+            <h3 className="text-xl font-bold text-navy">{userStats.donations} Itens</h3>
           </div>
         </div>
 
@@ -67,8 +77,8 @@ const HomeScreen: React.FC = () => {
             <MessageCircle className="text-purple-600 w-6 h-6" />
           </div>
           <div>
-            <p className="text-gray-500 text-sm">Mensagens</p>
-            <h3 className="text-xl font-bold text-gray-900">3 Novas</h3>
+            <p className="text-graphite text-sm">Mensagens</p>
+            <h3 className="text-xl font-bold text-navy">3 Novas</h3>
           </div>
         </div>
       </div>
@@ -76,8 +86,9 @@ const HomeScreen: React.FC = () => {
       {/* Seção Principal: Destaques */}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Recomendado para você</h2>
-          <button className="text-emerald-600 font-semibold flex items-center space-x-1 hover:underline">
+          <h2 className="text-2xl font-bold text-navy">Recomendado para você</h2>
+          <button onClick={() => setCurrentScreen('marketplace')}
+            className="text-olive font-semibold flex items-center space-x-1 hover:underline">
             <span>Ver Marketplace</span>
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -92,38 +103,40 @@ const HomeScreen: React.FC = () => {
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <button 
+                <button
                   onClick={() => toggleLike(item.id)}
-                  className="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur-sm rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-sm z-10"
+                  className="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur-sm rounded-full text-graphite/60 hover:text-red-500 transition-colors shadow-sm z-10"
                 >
                   <Heart className={`w-5 h-5 ${item.liked ? 'text-red-500 fill-current' : ''}`} />
                 </button>
                 <div className="absolute bottom-4 left-4">
-                  <span className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-emerald-600 shadow-sm">
+                  <span className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-olive shadow-sm">
                     {item.credits} Créditos
                   </span>
                 </div>
               </div>
-              
+
               <div className="p-5">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-bold text-gray-900 text-lg">{item.title}</h3>
+                  <h3 className="font-bold text-navy text-lg">{item.title}</h3>
                   <div className="flex items-center space-x-1">
                     <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                    <span className="text-sm font-semibold text-gray-700">{item.rating}</span>
+                    <span className="text-sm font-semibold text-navy">{item.rating}</span>
                   </div>
                 </div>
-                
-                <p className="text-gray-500 text-sm mb-4">Tamanho {item.size} • {item.condition}</p>
-                
-                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
+
+                <p className="text-graphite text-sm mb-4">Tamanho {item.size} • {item.condition}</p>
+
+                <div className="flex items-center justify-between pt-4 border-t border-offwhite">
                   <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs">
+                    <div className="w-8 h-8 rounded-full bg-olive/20 flex items-center justify-center text-olive font-bold text-xs">
                       {item.owner.charAt(0)}
                     </div>
-                    <span className="text-sm text-gray-600">{item.owner}</span>
+                    <span className="text-sm text-graphite/80">{item.owner}</span>
                   </div>
-                  <button className="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors">
+                  <button 
+                    onClick={() => handleTrade(item.id)}
+                    className="bg-olive hover:bg-olive/90 text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors">
                     Trocar
                   </button>
                 </div>

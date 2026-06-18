@@ -55,23 +55,23 @@ const MarketplaceScreen: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center justify-between md:justify-start gap-4">
-            <h1 className="text-3xl font-bold text-gray-900">Marketplace</h1>
-            <div className="bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-100">
-              <span className="text-xs text-emerald-600 font-bold uppercase tracking-wider block">Seu Saldo</span>
-              <span className="text-lg font-black text-emerald-700">{userStats.credits} ₹</span>
+            <h1 className="text-3xl font-bold text-navy">Marketplace</h1>
+            <div className="bg-olive/10 px-4 py-2 rounded-2xl border border-olive/20">
+              <span className="text-xs text-olive font-bold uppercase tracking-wider block">Seu Saldo</span>
+              <span className="text-lg font-black text-olive">{userStats.credits} ₹</span>
             </div>
           </div>
           
           <div className="relative flex-1 md:max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-graphite/60 w-5 h-5" />
             <input
               type="text"
               placeholder="Buscar por marca, tipo, cor..."
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"
+              className="w-full pl-10 pr-4 py-3 bg-offwhite border-none rounded-2xl focus:ring-2 focus:ring-olive focus:outline-none transition-all"
             />
           </div>
 
-          <button className="flex items-center justify-center space-x-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-colors">
+          <button className="flex items-center justify-center space-x-2 px-6 py-3 bg-navy text-white rounded-2xl hover:bg-navy/90 transition-colors">
             <Filter className="w-5 h-5" />
             <span className="font-semibold">Filtros</span>
           </button>
@@ -84,8 +84,8 @@ const MarketplaceScreen: React.FC = () => {
               onClick={() => setSelectedFilter(filter.id)}
               className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
                 selectedFilter === filter.id
-                  ? 'bg-emerald-500 text-white shadow-md shadow-emerald-100'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-olive text-white shadow-md shadow-olive/20'
+                  : 'bg-offwhite text-graphite/80 hover:bg-gray-200'
               }`}
             >
               {filter.label}
@@ -107,15 +107,15 @@ const MarketplaceScreen: React.FC = () => {
               />
               <button 
                 onClick={() => toggleLike(item.id)}
-                className="absolute top-4 right-4 p-2.5 bg-white/90 backdrop-blur-md rounded-full text-gray-400 hover:text-red-500 transition-colors shadow-lg z-10"
+                className="absolute top-4 right-4 p-2.5 bg-white/90 backdrop-blur-md rounded-full text-graphite/60 hover:text-red-500 transition-colors shadow-lg z-10"
               >
                 <Heart className={`w-5 h-5 ${item.liked ? 'text-red-500 fill-current' : ''}`} />
               </button>
               
               <div className="absolute top-4 left-4">
                 <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full ${
-                  item.condition === 'Nova' ? 'bg-green-500 text-white' :
-                  item.condition === 'Excelente' ? 'bg-blue-500 text-white' :
+                  item.condition === 'Nova' ? 'bg-olive text-white' :
+                  item.condition === 'Excelente' ? 'bg-navy text-white' :
                   'bg-yellow-500 text-white'
                 }`}>
                   {item.condition}
@@ -125,7 +125,7 @@ const MarketplaceScreen: React.FC = () => {
               <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                 <button 
                   onClick={() => handleTrade(item.id, item.title, item.owner)}
-                  className="w-full bg-emerald-500 text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-emerald-600 transition-colors"
+                  className="w-full bg-olive text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-olive/90 transition-colors"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Trocar Agora</span>
@@ -137,19 +137,19 @@ const MarketplaceScreen: React.FC = () => {
             <div className="p-5">
               <div className="flex justify-between items-start mb-1">
                 <div>
-                  <h3 className="font-bold text-gray-900 leading-tight group-hover:text-emerald-600 transition-colors">{item.title}</h3>
-                  <p className="text-xs text-gray-500 font-medium">{item.brand} • Tam. {item.size}</p>
+                  <h3 className="font-bold text-navy leading-tight group-hover:text-olive transition-colors">{item.title}</h3>
+                  <p className="text-xs text-graphite font-medium">{item.brand} • Tam. {item.size}</p>
                 </div>
-                <div className="flex items-center space-x-1 bg-gray-50 px-2 py-1 rounded-lg">
+                <div className="flex items-center space-x-1 bg-offwhite px-2 py-1 rounded-lg">
                   <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                  <span className="text-xs font-bold text-gray-700">{item.rating}</span>
+                  <span className="text-xs font-bold text-navy">{item.rating}</span>
                 </div>
               </div>
               
               <div className="mt-4 flex items-center justify-between">
                 <div className="flex flex-col">
-                  <span className="text-xs text-gray-400 font-medium">Valor de troca</span>
-                  <span className="text-lg font-black text-emerald-600 leading-none">{item.credits} ₹</span>
+                  <span className="text-xs text-graphite/60 font-medium">Valor de troca</span>
+                  <span className="text-lg font-black text-olive leading-none">{item.credits} ₹</span>
                 </div>
                 <div className="flex -space-x-2">
                   <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
@@ -164,15 +164,15 @@ const MarketplaceScreen: React.FC = () => {
 
       {filteredItems.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-          <ShoppingBag className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-gray-400">Nenhum tesouro encontrado aqui...</h3>
-          <p className="text-gray-400">Tente mudar o filtro ou voltar mais tarde!</p>
+          <ShoppingBag className="w-16 h-16 text-offwhite mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-graphite/60">Nenhum tesouro encontrado aqui...</h3>
+          <p className="text-graphite/60">Tente mudar o filtro ou voltar mais tarde!</p>
         </div>
       )}
 
       {/* Pagination / Load More */}
       <div className="flex justify-center pt-8">
-        <button className="px-8 py-4 bg-white border-2 border-emerald-500 text-emerald-600 rounded-2xl font-black hover:bg-emerald-500 hover:text-white transition-all duration-300 shadow-lg shadow-emerald-100">
+        <button className="px-8 py-4 bg-white border-2 border-olive text-olive rounded-2xl font-black hover:bg-olive hover:text-white transition-all duration-300 shadow-lg shadow-olive/20">
           Carregar mais tesouros
         </button>
       </div>
@@ -182,11 +182,11 @@ const MarketplaceScreen: React.FC = () => {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] w-full max-w-md p-8 space-y-8 animate-in zoom-in duration-300">
             <div className="text-center space-y-2">
-              <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Star className="w-10 h-10 text-emerald-500 fill-current" />
+              <div className="w-20 h-20 bg-olive/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Star className="w-10 h-10 text-olive fill-current" />
               </div>
-              <h2 className="text-2xl font-black text-gray-900">Avalie sua troca!</h2>
-              <p className="text-gray-500 font-medium">Como foi sua experiência com <b>{evaluatingItem.owner}</b> ao adquirir a peça <b>{evaluatingItem.title}</b>?</p>
+              <h2 className="text-2xl font-black text-navy">Avalie sua troca!</h2>
+              <p className="text-graphite font-medium">Como foi sua experiência com <b>{evaluatingItem.owner}</b> ao adquirir a peça <b>{evaluatingItem.title}</b>?</p>
             </div>
 
             <div className="space-y-6">
@@ -197,16 +197,16 @@ const MarketplaceScreen: React.FC = () => {
                     onClick={() => setEvalRating(star)}
                     className="transition-transform active:scale-90"
                   >
-                    <Star className={`w-10 h-10 ${star <= evalRating ? 'text-yellow-400 fill-current' : 'text-gray-200'}`} />
+                    <Star className={`w-10 h-10 ${star <= evalRating ? 'text-yellow-400 fill-current' : 'text-offwhite'}`} />
                   </button>
                 ))}
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Comentário (Opcional)</label>
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Comentário (Opcional)</label>
                 <textarea
                   placeholder="Conte-nos o que achou..."
-                  className="w-full px-5 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition-all font-medium h-32 resize-none"
+                  className="w-full px-5 py-4 bg-offwhite border-none rounded-2xl focus:ring-2 focus:ring-olive transition-all font-medium h-32 resize-none"
                   value={evalComment}
                   onChange={e => setEvalComment(e.target.value)}
                 />
@@ -214,7 +214,7 @@ const MarketplaceScreen: React.FC = () => {
 
               <button
                 onClick={handleFinishEval}
-                className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all"
+                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 transition-all"
               >
                 ENVIAR AVALIAÇÃO
               </button>

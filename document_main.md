@@ -164,7 +164,7 @@ deslize para estrelas).
 # Benefícios e Considerações
 
 - **Prós** : Aumenta confiança (usuários evitam quem tem nota baixa), gamifica
-  (quem quer nota alta participa mais), e diferencia o ReVeSte de brechós
+  (quem quer nota alta participa mais), e diferencia o ReVeste Clube de brechós
   genéricos.
 - **Contras potenciais e soluções** : Pode intimidar iniciantes — solução: nota
   inicial neutra (ex: 4.0 até 5 avaliações). Evite over-moderação para não frustrar.
@@ -189,7 +189,7 @@ deslize para estrelas).
   o Notificações push/email: "Peça que você curtiu está disponível!", "Você
   ganhou 50 créditos!".
 - **Comunidade integrada** :
-  o Feed social: posts de membros ("Look do dia com peças do ReVeSte!"),
+  o Feed social: posts de membros ("Look do dia com peças do ReVeste Clube!"),
   comentários, likes.
   o Calendário de eventos presenciais em Recife (troca coletiva, workshop
   de customização).

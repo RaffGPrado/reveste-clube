@@ -24,7 +24,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
       <aside className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-gray-200 z-50">
         <div className="p-8 border-b border-gray-100">
           <div className="flex items-center space-x-3">
-            <img src={logo} className="w-auto h-12 object-contain" alt="ReVeSte Logo" />
+            <img src={logo} className="w-auto h-12 object-contain" alt="ReVeste Clube Logo" />
           </div>
         </div>
 
@@ -40,11 +40,11 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
                 onClick={() => onScreenChange(item.id)}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive 
-                    ? 'bg-emerald-50 text-emerald-600 font-semibold' 
-                    : 'text-gray-500 hover:bg-gray-50 hover:text-emerald-500'
+                    ? 'bg-olive/10 text-olive font-semibold' 
+                    : 'text-graphite/80 hover:bg-olive/5 hover:text-olive'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'text-emerald-600' : 'text-gray-400'}`} />
+                <Icon className={`w-5 h-5 ${isActive ? 'text-olive' : 'text-graphite/60'}`} />
                 <span>{item.label}</span>
                 {item.id === 'chat' && (
                   <span className="ml-auto bg-red-500 w-2 h-2 rounded-full"></span>
@@ -57,7 +57,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
         <div className="p-4 border-t border-gray-100">
           <button 
             onClick={logout}
-            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-500 transition-all"
+            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-graphite/80 hover:bg-red-50 hover:text-red-500 transition-all"
           >
             <LogOut className="w-5 h-5" />
             <span>Sair</span>
@@ -77,8 +77,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
               onClick={() => onScreenChange(item.id)}
               className={`flex flex-col items-center p-2 rounded-xl transition-colors ${
                 isActive 
-                  ? 'text-emerald-600' 
-                  : 'text-gray-500'
+                  ? 'text-olive' 
+                  : 'text-graphite/80'
               }`}
             >
               <Icon className="w-6 h-6 mb-1" />

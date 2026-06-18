@@ -1,19 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Navigation from './components/Navigation';
 import HomeScreen from './components/HomeScreen';
 import MarketplaceScreen from './components/MarketplaceScreen';
 import CreditsScreen from './components/CreditsScreen';
 import ChatScreen from './components/ChatScreen';
 import ProfileScreen from './components/ProfileScreen';
-import LoginScreen from './components/LoginScreen';
+import { LoginScreen } from './components/LoginScreen';
 import OnboardingScreen from './components/OnboardingScreen';
 import AvatarSelectionScreen from './components/AvatarSelectionScreen';
+import SplashScreen from './components/SplashScreen';
 import { AppProvider, useAppContext } from './context/AppContext';
 
 function AppContent() {
-  const { isAuthenticated, isOnboarded, userStats, completeOnboarding } = useAppContext();
-  const [currentScreen, setCurrentScreen] = useState('home');
-  const [isAvatarSelecting, setIsAvatarSelecting] = useState(false);
+  const { isAuthenticated, isOnboarded, userStats, completeOnboarding, currentScreen, setCurrentScreen, isAvatarSelecting, setIsAvatarSelecting } = useAppContext();
+  const [isAppLoading, setIsAppLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsAppLoading(false);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isAppLoading) {
+    return <SplashScreen />;
+  }
 
   if (!isOnboarded) {
     return <OnboardingScreen onComplete={completeOnboarding} />;
@@ -46,7 +57,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-offwhite flex flex-col md:flex-row">
       {/* Sidebar para Desktop / BottomNav para Mobile embutido no Navigation */}
       <Navigation 
         currentScreen={currentScreen} 

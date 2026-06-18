@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X } from 'lucide-react';
+import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 
 const ProfileScreen: React.FC = () => {
-  const { items, userStats, addDonation, showToast, evaluations } = useAppContext();
+  const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting } = useAppContext();
   const [activeTab, setActiveTab] = useState('guarda-roupa');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+
+  const natureBanner = "https://images.pexels.com/photos/1424239/pexels-photo-1424239.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1";
+
   const mockImages = [
     'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
     'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
@@ -16,7 +20,7 @@ const ProfileScreen: React.FC = () => {
     'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg'
   ];
 
-  // Form State
+  // Donation Form State
   const [formData, setFormData] = useState({
     title: '',
     brand: '',
@@ -27,6 +31,13 @@ const ProfileScreen: React.FC = () => {
     image: mockImages[0]
   });
 
+  // Edit Profile State
+  const [editData, setEditData] = useState({
+    name: userStats.name,
+    location: userStats.location,
+    instagramHandle: userStats.instagramHandle
+  });
+
   const myItems = items.filter(item => item.owner === 'Você');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -34,61 +45,86 @@ const ProfileScreen: React.FC = () => {
     addDonation(formData);
     setIsModalOpen(false);
     setFormData({
-      title: '',
-      brand: '',
-      size: 'M',
-      condition: 'Excelente',
-      category: 'blusas',
-      credits: 30,
-      image: mockImages[0]
+      title: '', brand: '', size: 'M', condition: 'Excelente', category: 'blusas', credits: 30, image: mockImages[0]
     });
+  };
+
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateUserStats(editData);
+    setIsEditModalOpen(false);
+  };
+
+  const handleResetApp = () => {
+    if (confirm("Tem certeza que deseja resetar todos os dados? Isso apagará sua conta e itens.")) {
+      localStorage.clear();
+      window.location.reload();
+    }
   };
 
   return (
     <div className="space-y-8 pb-10">
       {/* Profile Header Card */}
       <div className="bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-sm relative">
-        <div className="h-32 md:h-48 bg-gradient-to-r from-emerald-400 to-blue-500"></div>
-        <div className="px-6 pb-6 md:px-10 md:pb-10">
-          <div className="flex flex-col md:flex-row md:items-end -mt-16 md:-mt-20 gap-6">
+        <div className="h-48 md:h-72 relative overflow-hidden">
+          <img src={natureBanner} className="w-full h-full object-cover opacity-60" alt="Nature Banner" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent"></div>
+        </div>
+
+        <div className="px-6 pb-6 md:px-10 md:pb-10 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end -mt-20 md:-mt-28 gap-6">
             <div className="relative group">
-              <div className="w-32 h-32 md:w-40 md:h-40 bg-white rounded-full p-2 shadow-xl border-4 border-white">
+              <div className="w-36 h-32 md:w-52 md:h-52 bg-white rounded-full p-2 shadow-xl border-4 border-white">
                 <img
                   src={userStats.avatar || "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg"}
                   alt="Profile"
                   className="w-full h-full object-cover rounded-full"
                 />
               </div>
-              <button className="absolute bottom-2 right-2 w-10 h-10 bg-emerald-500 text-white rounded-full border-4 border-white flex items-center justify-center hover:scale-110 transition-transform">
+              <button 
+                onClick={() => setIsAvatarSelecting(true)}
+                className="absolute bottom-4 right-4 w-11 h-11 bg-olive text-white rounded-full border-4 border-white flex items-center justify-center hover:scale-110 transition-transform shadow-lg"
+              >
                 <Camera className="w-5 h-5" />
               </button>
             </div>
-            
-            <div className="flex-1 space-y-2">
+
+            <div className="flex-1 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-black text-gray-900">{userStats.name}</h1>
-                <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-black uppercase flex items-center space-x-1">
-                  <Award className="w-3 h-3" />
-                  <span>{userStats.level}</span>
+                <h1 className="text-4xl font-black text-navy">{userStats.name}</h1>
+                <span className="bg-yellow-50 text-yellow-600 border border-yellow-100 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center space-x-2 shadow-sm">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Membro {userStats.level}</span>
                 </span>
               </div>
-              <p className="text-gray-500 font-medium">@{userStats.name.toLowerCase().replace(/\s+/g, '.')} • {userStats.location || 'Brasil'}</p>
-              
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <p className="text-graphite/60 font-bold text-sm flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-olive" />
+                  {userStats.location || 'Brasil'}
+                </p>
+              </div>
+
               <div className="flex items-center space-x-4 pt-2">
-                <div className="flex items-center space-x-1">
+                <div className="flex items-center space-x-1.5 bg-offwhite px-3 py-1.5 rounded-xl border border-gray-100">
                   <Star className="w-5 h-5 text-yellow-400 fill-current" />
-                  <span className="font-black text-gray-900">{userStats.rating}</span>
-                  <span className="text-gray-400 text-sm">({userStats.trades} trocas)</span>
+                  <span className="font-black text-navy text-lg">{userStats.rating}</span>
+                  <span className="text-graphite/40 text-xs font-bold uppercase tracking-tighter">({userStats.trades} trocas)</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-3">
-              <button className="flex-1 md:flex-none px-6 py-3 bg-gray-900 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors">
+            <div className="flex gap-3 mb-2">
+              <button
+                onClick={() => setIsEditModalOpen(true)}
+                className="flex-1 md:flex-none px-8 py-4 bg-navy text-white rounded-2xl font-black text-sm flex items-center justify-center space-x-2 hover:bg-navy/90 transition-all shadow-lg shadow-navy/10 active:scale-95"
+              >
                 <Edit3 className="w-4 h-4" />
                 <span>Editar Perfil</span>
               </button>
-              <button className="p-3 bg-gray-100 rounded-2xl text-gray-600 hover:bg-gray-200 transition-colors">
+              <button
+                onClick={() => setIsSettingsModalOpen(true)}
+                className="p-4 bg-offwhite rounded-2xl text-navy hover:bg-gray-100 transition-colors border border-gray-100 active:scale-95"
+              >
                 <Settings className="w-6 h-6" />
               </button>
             </div>
@@ -99,38 +135,36 @@ const ProfileScreen: React.FC = () => {
       {/* Stats Dashboard */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Créditos', value: userStats.credits, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-          { label: 'Doações', value: userStats.donations, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Trocas', value: userStats.trades, color: 'text-purple-600', bg: 'bg-purple-50' },
-          { label: 'Seguidores', value: '1.2k', color: 'text-pink-600', bg: 'bg-pink-50' },
+          { label: 'Créditos', value: userStats.credits, color: 'text-olive', bg: 'bg-olive/10' },
+          { label: 'Doações', value: userStats.donations, color: 'text-navy', bg: 'bg-navy/10' },
+          { label: 'Trocas', value: userStats.trades, color: 'text-navy', bg: 'bg-navy/10' },
+          { label: 'Seguidores', value: '0', color: 'text-navy', bg: 'bg-navy/10' },
         ].map((stat, i) => (
-          <div key={i} className="bg-white p-6 rounded-3xl border border-gray-50 shadow-sm flex flex-col items-center justify-center text-center space-y-1">
+          <div key={i} className="bg-white p-6 rounded-3xl border border-gray-50 shadow-sm flex flex-col items-center justify-center text-center space-y-1 hover:translate-y-[-2px] transition-transform">
             <span className={`text-3xl font-black ${stat.color}`}>{stat.value}</span>
-            <span className="text-sm text-gray-500 font-bold uppercase tracking-wider">{stat.label}</span>
+            <span className="text-sm text-graphite/60 font-bold uppercase tracking-wider">{stat.label}</span>
           </div>
         ))}
       </div>
 
       {/* Content Area */}
       <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex border-b border-gray-100 px-6">
+        <div className="flex border-b border-gray-100 px-6 bg-offwhite/50">
           <button
             onClick={() => setActiveTab('guarda-roupa')}
-            className={`py-6 px-4 text-sm font-black uppercase tracking-widest relative transition-colors ${
-              activeTab === 'guarda-roupa' ? 'text-emerald-600' : 'text-gray-400 hover:text-gray-600'
-            }`}
+            className={`py-6 px-4 text-sm font-black uppercase tracking-widest relative transition-colors ${activeTab === 'guarda-roupa' ? 'text-olive' : 'text-graphite/60 hover:text-graphite'
+              }`}
           >
             Meu Guarda-roupa
-            {activeTab === 'guarda-roupa' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 rounded-t-full" />}
+            {activeTab === 'guarda-roupa' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-olive rounded-t-full" />}
           </button>
           <button
             onClick={() => setActiveTab('avaliacoes')}
-            className={`py-6 px-4 text-sm font-black uppercase tracking-widest relative transition-colors ${
-              activeTab === 'avaliacoes' ? 'text-emerald-600' : 'text-gray-400 hover:text-gray-600'
-            }`}
+            className={`py-6 px-4 text-sm font-black uppercase tracking-widest relative transition-colors ${activeTab === 'avaliacoes' ? 'text-olive' : 'text-graphite/60 hover:text-graphite'
+              }`}
           >
             Avaliações
-            {activeTab === 'avaliacoes' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 rounded-t-full" />}
+            {activeTab === 'avaliacoes' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-olive rounded-t-full" />}
           </button>
         </div>
 
@@ -138,13 +172,13 @@ const ProfileScreen: React.FC = () => {
           {activeTab === 'guarda-roupa' && (
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h3 className="text-xl font-black text-gray-900">Minhas Peças ({myItems.length})</h3>
+                <h3 className="text-xl font-black text-navy">Minhas Peças ({myItems.length})</h3>
                 <div className="flex gap-2">
-                  <button className="p-2 bg-gray-50 rounded-lg text-gray-400"><List className="w-5 h-5" /></button>
-                  <button className="p-2 bg-emerald-50 rounded-lg text-emerald-600"><Grid className="w-5 h-5" /></button>
-                  <button 
+                  <button className="p-2 bg-offwhite rounded-lg text-graphite/40"><List className="w-5 h-5" /></button>
+                  <button className="p-2 bg-olive/10 rounded-lg text-olive"><Grid className="w-5 h-5" /></button>
+                  <button
                     onClick={() => setIsModalOpen(true)}
-                    className="ml-2 bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold flex items-center space-x-2 hover:bg-emerald-600 transition-all"
+                    className="ml-2 bg-olive text-white px-4 py-2 rounded-xl font-black text-sm flex items-center space-x-2 hover:bg-olive/90 transition-all shadow-md shadow-olive/10"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Adicionar Peça</span>
@@ -154,25 +188,24 @@ const ProfileScreen: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {myItems.map((item) => (
-                  <div key={item.id} className="group border border-gray-100 rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
+                  <div key={item.id} className="group border border-gray-100 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300">
                     <div className="relative aspect-square">
-                      <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                       <div className="absolute top-3 left-3">
-                        <span className={`px-3 py-1 text-[10px] font-black uppercase rounded-full ${
-                          item.status === 'Disponível' ? 'bg-green-500 text-white' :
-                          item.status === 'Trocada' ? 'bg-blue-500 text-white' : 'bg-yellow-500 text-white'
-                        }`}>
+                        <span className={`px-3 py-1 text-[10px] font-black uppercase rounded-full shadow-sm ${item.status === 'Disponível' ? 'bg-olive text-white' :
+                          item.status === 'Trocada' ? 'bg-navy text-white' : 'bg-yellow-500 text-white'
+                          }`}>
                           {item.status}
                         </span>
                       </div>
                     </div>
-                    <div className="p-4 flex justify-between items-center bg-white">
+                    <div className="p-5 flex justify-between items-center bg-white border-t border-gray-50">
                       <div>
-                        <h4 className="font-bold text-gray-900">{item.title}</h4>
-                        <span className="text-emerald-600 font-black text-sm">{item.credits} ₹</span>
+                        <h4 className="font-black text-navy">{item.title}</h4>
+                        <span className="text-olive font-black text-sm">{item.credits} ₹</span>
                       </div>
-                      <button className="p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                      <button className="p-2 bg-offwhite rounded-xl hover:bg-gray-100 transition-colors">
+                        <ChevronRight className="w-5 h-5 text-graphite/40" />
                       </button>
                     </div>
                   </div>
@@ -180,36 +213,36 @@ const ProfileScreen: React.FC = () => {
               </div>
             </div>
           )}
-          
+
           {activeTab === 'avaliacoes' && (
             <div className="space-y-6">
               {evaluations.length > 0 ? (
                 evaluations.map((evalItem) => (
-                  <div key={evalItem.id} className="bg-gray-50 rounded-3xl p-6 border border-gray-100 flex gap-4 animate-in slide-in-from-bottom-4 duration-300">
-                    <img src={evalItem.userAvatar} className="w-12 h-12 rounded-xl object-cover" alt={evalItem.userName} />
+                  <div key={evalItem.id} className="bg-offwhite rounded-3xl p-6 border border-gray-100 flex gap-4 animate-in slide-in-from-bottom-4 duration-300">
+                    <img src={evalItem.userAvatar} className="w-12 h-12 rounded-xl object-cover shadow-sm" alt={evalItem.userName} />
                     <div className="flex-1 space-y-2">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-bold text-gray-900">{evalItem.userName}</h4>
+                          <h4 className="font-bold text-navy">{evalItem.userName}</h4>
                           <div className="flex gap-0.5">
                             {[1, 2, 3, 4, 5].map((s) => (
                               <Star key={s} className={`w-3 h-3 ${s <= evalItem.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} />
                             ))}
                           </div>
                         </div>
-                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{evalItem.date}</span>
+                        <span className="text-[10px] font-black text-graphite/40 uppercase tracking-widest">{evalItem.date}</span>
                       </div>
-                      <p className="text-sm text-gray-600 font-medium italic">"{evalItem.comment}"</p>
+                      <p className="text-sm text-graphite/80 font-medium italic leading-relaxed">"{evalItem.comment}"</p>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-20 space-y-4">
-                  <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto">
-                    <Star className="w-10 h-10 text-gray-300" />
+                  <div className="w-20 h-20 bg-offwhite rounded-full flex items-center justify-center mx-auto">
+                    <Star className="w-10 h-10 text-graphite/20" />
                   </div>
-                  <h3 className="text-xl font-black text-gray-900">Nenhuma avaliação ainda</h3>
-                  <p className="text-gray-500 max-w-xs mx-auto">Suas avaliações aparecerão aqui assim que você completar sua primeira troca!</p>
+                  <h3 className="text-xl font-black text-navy">Nenhuma avaliação ainda</h3>
+                  <p className="text-graphite/60 max-w-xs mx-auto font-medium text-sm">Suas avaliações aparecerão aqui assim que você completar sua primeira troca!</p>
                 </div>
               )}
             </div>
@@ -219,27 +252,26 @@ const ProfileScreen: React.FC = () => {
 
       {/* Donation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-300">
+        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-300 shadow-2xl">
             <div className="p-8 border-b border-gray-100 flex justify-between items-center">
-              <h2 className="text-2xl font-black text-gray-900">Doar nova peça</h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <X className="w-6 h-6 text-gray-400" />
+              <h2 className="text-2xl font-black text-navy">Doar nova peça</h2>
+              <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-offwhite rounded-full transition-colors">
+                <X className="w-6 h-6 text-graphite/40" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-8 space-y-6">
               <div className="space-y-3">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Escolha uma imagem (Simulação)</label>
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Escolha uma imagem (Simulação)</label>
                 <div className="grid grid-cols-6 gap-2">
                   {mockImages.map((img, i) => (
                     <button
                       key={i}
                       type="button"
-                      onClick={() => setFormData({...formData, image: img})}
-                      className={`relative aspect-square rounded-xl overflow-hidden border-4 transition-all ${
-                        formData.image === img ? 'border-emerald-500 scale-95 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
-                      }`}
+                      onClick={() => setFormData({ ...formData, image: img })}
+                      className={`relative aspect-square rounded-xl overflow-hidden border-4 transition-all ${formData.image === img ? 'border-olive scale-95 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
+                        }`}
                     >
                       <img src={img} className="w-full h-full object-cover" alt="Opção" />
                     </button>
@@ -248,34 +280,34 @@ const ProfileScreen: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">O que você vai doar?</label>
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">O que você vai doar?</label>
                 <input
                   required
                   type="text"
                   placeholder="Ex: Blusa Floral, Calça Jeans..."
-                  className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                  className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
                   value={formData.title}
-                  onChange={e => setFormData({...formData, title: e.target.value})}
+                  onChange={e => setFormData({ ...formData, title: e.target.value })}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Marca</label>
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Marca</label>
                   <input
                     type="text"
                     placeholder="Ex: Zara, Nike..."
-                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium"
+                    className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
                     value={formData.brand}
-                    onChange={e => setFormData({...formData, brand: e.target.value})}
+                    onChange={e => setFormData({ ...formData, brand: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Tamanho</label>
-                  <select 
-                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-emerald-500 focus:outline-none transition-all font-medium appearance-none"
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Tamanho</label>
+                  <select
+                    className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium appearance-none"
                     value={formData.size}
-                    onChange={e => setFormData({...formData, size: e.target.value})}
+                    onChange={e => setFormData({ ...formData, size: e.target.value })}
                   >
                     <option>PP</option>
                     <option>P</option>
@@ -287,16 +319,15 @@ const ProfileScreen: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">Condição</label>
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Condição</label>
                 <div className="flex gap-2">
                   {['Nova', 'Excelente', 'Muito bom'].map(c => (
                     <button
                       key={c}
                       type="button"
-                      onClick={() => setFormData({...formData, condition: c})}
-                      className={`flex-1 py-3 rounded-xl text-xs font-bold transition-all ${
-                        formData.condition === c ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                      }`}
+                      onClick={() => setFormData({ ...formData, condition: c })}
+                      className={`flex-1 py-3 rounded-xl text-xs font-bold transition-all ${formData.condition === c ? 'bg-olive text-white' : 'bg-offwhite text-graphite/60 hover:bg-gray-100'
+                        }`}
                     >
                       {c}
                     </button>
@@ -306,11 +337,109 @@ const ProfileScreen: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-emerald-100 hover:bg-emerald-700 hover:translate-y-[-2px] active:translate-y-0 transition-all"
+                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
               >
                 PUBLICAR E GANHAR CRÉDITOS
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Profile Modal */}
+      {isEditModalOpen && (
+        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-300 shadow-2xl">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+              <h2 className="text-2xl font-black text-navy">Editar Perfil</h2>
+              <button onClick={() => setIsEditModalOpen(false)} className="p-2 hover:bg-offwhite rounded-full transition-colors">
+                <X className="w-6 h-6 text-graphite/40" />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="p-8 space-y-6">
+              <div className="space-y-2">
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Nome Completo</label>
+                <input
+                  required
+                  type="text"
+                  className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                  value={editData.name}
+                  onChange={e => setEditData({ ...editData, name: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Localização</label>
+                <input
+                  required
+                  type="text"
+                  className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                  value={editData.location}
+                  onChange={e => setEditData({ ...editData, location: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Instagram (@)</label>
+                <input
+                  required
+                  type="text"
+                  className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                  value={editData.instagramHandle}
+                  onChange={e => setEditData({ ...editData, instagramHandle: e.target.value })}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
+              >
+                SALVAR ALTERAÇÕES
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Settings Modal */}
+      {isSettingsModalOpen && (
+        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-sm overflow-hidden animate-in fade-in zoom-in duration-300 shadow-2xl">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+              <h2 className="text-2xl font-black text-navy">Configurações</h2>
+              <button onClick={() => setIsSettingsModalOpen(false)} className="p-2 hover:bg-offwhite rounded-full transition-colors">
+                <X className="w-6 h-6 text-graphite/40" />
+              </button>
+            </div>
+
+            <div className="p-8 space-y-4">
+              <button
+                onClick={handleResetApp}
+                className="w-full p-5 bg-offwhite rounded-2xl border border-gray-100 flex items-center gap-4 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all group"
+              >
+                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:bg-red-600 group-hover:text-white transition-colors">
+                  <RefreshCcw className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <p className="font-black text-sm uppercase">Resetar Dados</p>
+                  <p className="text-[10px] font-bold text-graphite/40 uppercase">Limpar cache e itens</p>
+                </div>
+              </button>
+
+              <button
+                onClick={logout}
+                className="w-full p-5 bg-offwhite rounded-2xl border border-gray-100 flex items-center gap-4 hover:bg-gray-100 transition-all"
+              >
+                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-navy">
+                  <LogOut className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <p className="font-black text-sm uppercase text-navy">Encerrar Sessão</p>
+                  <p className="text-[10px] font-bold text-graphite/40 uppercase text-navy/40">Sair da conta atual</p>
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       )}

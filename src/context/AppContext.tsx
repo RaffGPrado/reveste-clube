@@ -18,16 +18,26 @@ export interface Item {
   status: 'Disponível' | 'Trocada' | 'Pendente';
 }
 
+export interface Transaction {
+  id: number;
+  type: 'earned' | 'spent';
+  amount: number;
+  description: string;
+  date: string;
+}
+
 interface UserStats {
   name: string;
   email: string;
   location: string;
+  instagramHandle: string;
   avatar: string;
   credits: number;
   donations: number;
   trades: number;
   rating: number;
   level: string;
+  transactions: Transaction[];
 }
 
 interface Toast {
@@ -67,6 +77,8 @@ interface AppContextType {
   userStats: UserStats;
   isAuthenticated: boolean;
   isOnboarded: boolean;
+  currentScreen: string;
+  isAvatarSelecting: boolean;
   toasts: Toast[];
   chats: Chat[];
   evaluations: Evaluation[];
@@ -76,11 +88,14 @@ interface AppContextType {
   sendChatMessage: (chatId: number, text: string) => void;
   markChatAsRead: (chatId: number) => void;
   submitEvaluation: (evaluation: Omit<Evaluation, 'id' | 'date'>) => void;
+  updateUserStats: (stats: Partial<UserStats>) => void;
   login: (email: string) => boolean;
-  signup: (userData: { name: string; email: string; location: string }) => void;
+  signup: (userData: { name: string; email: string; location: string; instagramHandle: string }) => void;
   setAvatar: (avatarUrl: string) => void;
   changePlan: (plan: string) => void;
   completeOnboarding: () => void;
+  setCurrentScreen: (screen: string) => void;
+  setIsAvatarSelecting: (selecting: boolean) => void;
   logout: () => void;
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   removeToast: (id: number) => void;
@@ -95,33 +110,7 @@ const INITIAL_ITEMS: Item[] = [
   { id: 3, image: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg', title: 'Vestido Floral', brand: 'H&M', size: 'P', credits: 55, owner: 'Julia Costa', ownerEmail: 'julia@example.com', rating: 4.9, condition: 'Muito bom', category: 'vestidos', liked: false, status: 'Disponível' }
 ];
 
-const INITIAL_CHATS: Chat[] = [
-  {
-    id: 1,
-    userName: 'Ana Silva',
-    userAvatar: 'https://i.pravatar.cc/150?u=ana',
-    lastMessage: 'A blusa ainda está disponível?',
-    time: '14:20',
-    unread: 2,
-    messages: [
-      { id: 1, text: 'Olá! Tudo bem?', sender: 'other', time: '14:15' },
-      { id: 2, text: 'Vi que você doou uma blusa vintage linda!', sender: 'other', time: '14:16' },
-      { id: 3, text: 'A blusa ainda está disponível?', sender: 'other', time: '14:20' },
-    ]
-  },
-  {
-    id: 2,
-    userName: 'Julia Costa',
-    userAvatar: 'https://i.pravatar.cc/150?u=julia',
-    lastMessage: 'Combinado! Te aviso quando postar.',
-    time: 'Ontem',
-    unread: 0,
-    messages: [
-      { id: 1, text: 'Oi! Já confirmei a troca da saia.', sender: 'me', time: '10:00' },
-      { id: 2, text: 'Combinado! Te aviso quando postar.', sender: 'other', time: '10:30' },
-    ]
-  }
-];
+const INITIAL_CHATS: Chat[] = [];
 
 const BUYER_NAMES = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Roberto Alves', 'Mariana Rocha', 'Gabriel Santos'];
 
@@ -135,13 +124,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [users, setUsers] = useState<Record<string, UserStats>>(() => {
     const saved = localStorage.getItem('reveste_users');
     return saved ? JSON.parse(saved) : {
-      'admin@reveste.com': { name: 'Admin User', email: 'admin@reveste.com', location: 'Recife, PE', avatar: 'https://i.pravatar.cc/150?u=admin', credits: 500, donations: 10, trades: 5, rating: 5.0, level: 'Premium' }
+      'admin@reveste.com': { 
+        name: 'Admin User', 
+        email: 'admin@reveste.com', 
+        location: 'Recife, PE', 
+        instagramHandle: 'reveste.clube',
+        avatar: 'https://i.pravatar.cc/150?u=admin', 
+        credits: 0, 
+        donations: 0, 
+        trades: 0, 
+        rating: 5.0, 
+        level: 'Nenhum',
+        transactions: []
+      }
     };
   });
 
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(() => localStorage.getItem('reveste_current_user'));
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('reveste_current_user'));
   const [isOnboarded, setIsOnboarded] = useState(() => localStorage.getItem('reveste_onboarded') === 'true');
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [isAvatarSelecting, setIsAvatarSelecting] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [chats, setChats] = useState<Chat[]>(() => {
     const saved = localStorage.getItem('reveste_chats');
@@ -164,13 +167,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const userStats = currentUserEmail && users[currentUserEmail] 
     ? users[currentUserEmail] 
-    : { name: 'Visitante', email: '', location: '', avatar: '', credits: 150, donations: 0, trades: 0, rating: 5.0, level: 'Básico' };
+    : { name: 'Visitante', email: '', location: '', instagramHandle: '', avatar: '', credits: 0, donations: 0, trades: 0, rating: 5.0, level: 'Nenhum', transactions: [] };
 
   // --- Logic ---
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     const id = Date.now();
     setToasts(prev => [...prev, { id, message, type }]);
-    setTimeout(() => removeToast(id), 4000);
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 4000);
   };
 
   const removeToast = (id: number) => {
@@ -191,29 +196,50 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setChats(prev => prev.map(chat => chat.id === chatId ? { ...chat, unread: 0 } : chat));
   };
 
+  const updateUserStats = (newStats: Partial<UserStats>) => {
+    if (currentUserEmail && users[currentUserEmail]) {
+      setUsers(prev => ({
+        ...prev,
+        [currentUserEmail]: { ...prev[currentUserEmail], ...newStats }
+      }));
+      showToast('Perfil atualizado!', 'success');
+    }
+  };
+
   const submitEvaluation = (evalData: Omit<Evaluation, 'id' | 'date'>) => {
+    const evaluationId = Date.now();
     const newEval: Evaluation = {
       ...evalData,
-      id: Date.now(),
+      id: evaluationId,
       date: 'Hoje'
     };
     setEvaluations(prev => [newEval, ...prev]);
     
-    // Update user rating based on average
-    const allRatings = [newEval.rating, ...evaluations.map(e => e.rating)];
-    const newAverage = allRatings.reduce((a, b) => a + b, 0) / allRatings.length;
-    
     if (currentUserEmail) {
-      setUsers(prev => ({
-        ...prev,
-        [currentUserEmail]: { ...prev[currentUserEmail], rating: Number(newAverage.toFixed(1)) }
-      }));
+      setUsers(prev => {
+        const user = prev[currentUserEmail];
+        const allRatings = [newEval.rating, ...evaluations.map(e => e.rating)];
+        const newAverage = allRatings.reduce((a, b) => a + b, 0) / allRatings.length;
+        return {
+          ...prev,
+          [currentUserEmail]: { ...user, rating: Number(newAverage.toFixed(1)) }
+        };
+      });
     }
     showToast('Obrigado pela avaliação!', 'success');
   };
 
-  const signup = (userData: { name: string; email: string; location: string }) => {
-    const newUser: UserStats = { ...userData, avatar: '', credits: 150, donations: 0, trades: 0, rating: 5.0, level: 'Básico' };
+  const signup = (userData: { name: string; email: string; location: string; instagramHandle: string }) => {
+    const newUser: UserStats = { 
+      ...userData, 
+      avatar: '', 
+      credits: 0, 
+      donations: 0, 
+      trades: 0, 
+      rating: 5.0, 
+      level: 'Nenhum',
+      transactions: []
+    };
     setUsers(prev => ({ ...prev, [userData.email]: newUser }));
     setCurrentUserEmail(userData.email);
     setIsAuthenticated(true);
@@ -244,10 +270,22 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const changePlan = (plan: string) => {
     if (currentUserEmail) {
-      let bonus = plan === 'Plus' ? 100 : plan === 'Premium' ? 250 : 0;
+      const bonus = plan === 'Básico' ? 50 : plan === 'Plus' ? 120 : plan === 'Premium' ? 250 : 0;
+      const newTransaction: Transaction = {
+        id: Date.now(),
+        type: 'earned',
+        amount: bonus,
+        description: `Assinatura Plano ${plan}`,
+        date: 'Hoje'
+      };
       setUsers(prev => ({
         ...prev,
-        [currentUserEmail]: { ...prev[currentUserEmail], level: plan, credits: prev[currentUserEmail].credits + bonus }
+        [currentUserEmail]: { 
+          ...prev[currentUserEmail], 
+          level: plan, 
+          credits: prev[currentUserEmail].credits + bonus,
+          transactions: [newTransaction, ...prev[currentUserEmail].transactions]
+        }
       }));
     }
   };
@@ -259,7 +297,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const tradeItem = (id: number) => {
     const item = items.find(i => i.id === id);
     if (item && userStats.credits >= item.credits && item.status === 'Disponível') {
-      const updatedUser = { ...userStats, credits: userStats.credits - item.credits, trades: userStats.trades + 1 };
+      const newTransaction: Transaction = {
+        id: Date.now(),
+        type: 'spent',
+        amount: item.credits,
+        description: `Troca: ${item.title}`,
+        date: 'Hoje'
+      };
+      const updatedUser = { 
+        ...userStats, 
+        credits: userStats.credits - item.credits, 
+        trades: userStats.trades + 1,
+        transactions: [newTransaction, ...userStats.transactions]
+      };
       if (currentUserEmail) setUsers(prev => ({ ...prev, [currentUserEmail]: updatedUser }));
       setItems(prev => prev.map(i => i.id === id ? { ...i, status: 'Trocada', owner: 'Você', ownerEmail: currentUserEmail || '' } : i));
       return true;
@@ -284,36 +334,63 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       status: 'Disponível'
     };
     setItems(prev => [item, ...prev]);
-    const randomName = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)];
-    const newChat: Chat = {
-      id: Date.now(),
-      userName: randomName,
-      userAvatar: `https://i.pravatar.cc/150?u=${randomName.replace(' ', '')}`,
-      lastMessage: `Olá! Vi sua peça ${item.title} da ${item.brand}. Qual o real estado?`,
-      time: 'Agora',
-      unread: 1,
-      messages: [
-        { id: 1, text: `Olá! Vi sua peça "${item.title}" da marca "${item.brand}" (Tam. ${item.size}).`, sender: 'other', time: 'Agora' },
-        { id: 2, text: 'Gostaria de saber se o real estado dela é esse mesmo, teria mais fotos?', sender: 'other', time: 'Agora' },
-        { id: 3, text: '--- CONVERSA SIMULADA (PROTÓTIPO) ---', sender: 'other', time: 'Agora' },
-      ]
+    
+    // Move side effects out of render phase
+    const getRandomChat = (itemId: number, itemTitle: string, itemBrand: string, itemSize: string) => {
+      const randomName = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)];
+      const isFemale = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Mariana Rocha'].includes(randomName);
+      return {
+        id: Date.now(),
+        userName: randomName,
+        userAvatar: `https://i.pravatar.cc/150?u=${isFemale ? 'female' : 'male'}${randomName.replace(' ', '')}`,
+        lastMessage: `Olá! Vi sua peça ${itemTitle} da ${itemBrand}. Qual o real estado?`,
+        time: 'Agora',
+        unread: 1,
+        messages: [
+          { id: 1, text: `Olá! Vi sua peça "${itemTitle}" da marca "${itemBrand}" (Tam. ${itemSize}).`, sender: 'other', time: 'Agora' },
+          { id: 2, text: 'Gostaria de saber se o real estado dela é esse mesmo, teria mais fotos?', sender: 'other', time: 'Agora' },
+          { id: 3, text: '--- CONVERSA SIMULADA (PROTÓTIPO) ---', sender: 'other', time: 'Agora' },
+        ]
+      };
     };
+
+    const newChat = getRandomChat(item.id, item.title, item.brand, item.size);
     setChats(prev => [newChat, ...prev]);
-    const updatedUser = { ...userStats, credits: userStats.credits + item.credits, donations: userStats.donations + 1 };
-    if (currentUserEmail) setUsers(prev => ({ ...prev, [currentUserEmail]: updatedUser }));
+    
+    if (currentUserEmail) {
+      const newTransaction: Transaction = {
+        id: Date.now() + 1,
+        type: 'earned',
+        amount: item.credits,
+        description: `Doação: ${item.title}`,
+        date: 'Hoje'
+      };
+      setUsers(prev => {
+        const user = prev[currentUserEmail];
+        return {
+          ...prev,
+          [currentUserEmail]: { 
+            ...user, 
+            credits: user.credits + item.credits, 
+            donations: user.donations + 1,
+            transactions: [newTransaction, ...user.transactions]
+          }
+        };
+      });
+    }
     showToast('Peça publicada! Alguém já perguntou sobre ela no chat.', 'success');
   };
 
   return (
     <AppContext.Provider value={{ 
-      items, userStats, isAuthenticated, isOnboarded, toasts, chats, evaluations,
+      items, userStats, isAuthenticated, isOnboarded, currentScreen, isAvatarSelecting, toasts, chats, evaluations,
       toggleLike, tradeItem, addDonation, login, signup, setAvatar, changePlan, logout, completeOnboarding: () => setIsOnboarded(true),
-      showToast, removeToast, sendChatMessage, markChatAsRead, submitEvaluation
+      setCurrentScreen, setIsAvatarSelecting, showToast, removeToast, sendChatMessage, markChatAsRead, submitEvaluation, updateUserStats
     }}>
       {children}
       <div className="fixed top-6 right-6 z-[1000] flex flex-col gap-3">
         {toasts.map(toast => (
-          <div key={toast.id} className={`flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl border transition-all duration-300 animate-in slide-in-from-right-10 ${toast.type === 'success' ? 'bg-emerald-600 border-emerald-500 text-white' : toast.type === 'error' ? 'bg-red-600 border-red-500 text-white' : 'bg-gray-900 border-gray-800 text-white'}`}>
+          <div key={toast.id} className={`flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl border transition-all duration-300 animate-in slide-in-from-right-10 ${toast.type === 'success' ? 'bg-olive border-olive text-white' : toast.type === 'error' ? 'bg-red-600 border-red-500 text-white' : 'bg-navy border-navy text-white'}`}>
             {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
             {toast.type === 'error' && <AlertCircle className="w-5 h-5" />}
             {toast.type === 'info' && <Info className="w-5 h-5" />}
