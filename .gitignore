@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+document_main.md
+GEMINI.md
+CLAUDE.md
+.cursor/
