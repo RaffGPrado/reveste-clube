@@ -9,7 +9,9 @@ interface NavigationProps {
 }
 
 const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }) => {
-  const { logout } = useAppContext();
+  const { logout, chats } = useAppContext();
+  const unreadCount = chats.reduce((sum, chat) => sum + (chat.unread || 0), 0);
+
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'marketplace', label: 'Explorar', icon: Search },
@@ -46,8 +48,10 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
               >
                 <Icon className={`w-5 h-5 ${isActive ? 'text-olive' : 'text-graphite/60'}`} />
                 <span>{item.label}</span>
-                {item.id === 'chat' && (
-                  <span className="ml-auto bg-red-500 w-2 h-2 rounded-full"></span>
+                {item.id === 'chat' && unreadCount > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+                    {unreadCount}
+                  </span>
                 )}
               </button>
             );
@@ -75,7 +79,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
             <button
               key={item.id}
               onClick={() => onScreenChange(item.id)}
-              className={`flex flex-col items-center p-2 rounded-xl transition-colors ${
+              className={`relative flex flex-col items-center p-2 rounded-xl transition-colors ${
                 isActive 
                   ? 'text-olive' 
                   : 'text-graphite/80'
@@ -83,8 +87,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
             >
               <Icon className="w-6 h-6 mb-1" />
               <span className="text-[10px] font-medium">{item.label.split(' ')[0]}</span>
-              {item.id === 'chat' && (
-                <div className="absolute top-2 translate-x-3 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></div>
+              {item.id === 'chat' && unreadCount > 0 && (
+                <div className="absolute top-2 translate-x-3 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></div>
               )}
             </button>
           );

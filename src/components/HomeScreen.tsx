@@ -1,13 +1,27 @@
 import React from 'react';
-import { Plus, MessageCircle, Star, ArrowRight, Heart } from 'lucide-react';
+import { Plus, MessageCircle, Star, ArrowRight, Heart, Search } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { getAvatarBySeed } from '../data/catalog';
 
 const HomeScreen: React.FC = () => {
-  const { items, userStats, toggleLike, setCurrentScreen, tradeItem, showToast } = useAppContext();
+  const { items, userStats, chats, searchQuery, setSearchQuery, toggleLike, setCurrentScreen, tradeItem, showToast } = useAppContext();
 
-  // Featured items: slice of available items that are not owned by "Você"
+  const unreadCount = chats.reduce((sum, chat) => sum + (chat.unread || 0), 0);
+
+  // Featured items: available items not owned by "Você", filtered by searchQuery
   const featuredItems = items
-    .filter(item => item.status === 'Disponível' && item.owner !== 'Você')
+    .filter(item => {
+      const isAvailable = item.status === 'Disponível' && item.owner !== 'Você';
+      if (!isAvailable) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        item.title.toLowerCase().includes(q) ||
+        (item.brand || '').toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.condition.toLowerCase().includes(q)
+      );
+    })
     .slice(0, 3);
 
   const handleTrade = (id: number) => {
@@ -28,22 +42,31 @@ const HomeScreen: React.FC = () => {
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-navy">Dashboard</h1>
             <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
-              userStats.level === 'Plus' ? 'bg-olive/10 text-olive border-olive/20' :
+              (userStats.level === 'Intermediário' || userStats.level === 'Plus') ? 'bg-olive/10 text-olive border-olive/20' :
                 'bg-offwhite text-graphite/60 border-gray-200'
               }`}>
               Membro {userStats.level}
             </span>
           </div>
-          <p className="text-graphite">Seja bem vindo, {userStats.name.split(' ')[0]}! </p>
+          <p className="text-graphite">Seja bem-vindo(a), {userStats.name.split(' ')[0]}! </p>
         </div>
 
-        <div className="relative flex-1 md:max-w-md">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (searchQuery.trim()) setCurrentScreen('marketplace');
+          }}
+          className="relative flex-1 md:max-w-md"
+        >
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-graphite/50 w-5 h-5" />
           <input
             type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="O que você está procurando hoje?"
-            className="w-full px-6 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-olive focus:outline-none transition-all shadow-sm"
+            className="w-full pl-12 pr-6 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-olive focus:outline-none transition-all shadow-sm"
           />
-        </div>
+        </form>
       </div>
 
       {/* Grid de Estatísticas Rápidas */}
@@ -62,7 +85,10 @@ const HomeScreen: React.FC = () => {
           <div className="w-24 h-24 bg-white/10 rounded-full absolute -right-6 -bottom-6 group-hover:scale-110 transition-transform duration-500" />
         </div>
 
-        <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center space-x-4">
+        <div
+          onClick={() => setCurrentScreen('profile')}
+          className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center space-x-4 cursor-pointer hover:border-olive/30 transition-colors"
+        >
           <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center">
             <Plus className="text-blue-600 w-6 h-6" />
           </div>
@@ -72,13 +98,18 @@ const HomeScreen: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center space-x-4">
+        <div
+          onClick={() => setCurrentScreen('chat')}
+          className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center space-x-4 cursor-pointer hover:border-olive/30 transition-colors"
+        >
           <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center">
             <MessageCircle className="text-purple-600 w-6 h-6" />
           </div>
           <div>
             <p className="text-graphite text-sm">Mensagens</p>
-            <h3 className="text-xl font-bold text-navy">3 Novas</h3>
+            <h3 className="text-xl font-bold text-navy">
+              {unreadCount} {unreadCount === 1 ? 'Nova' : 'Novas'}
+            </h3>
           </div>
         </div>
       </div>
@@ -129,9 +160,11 @@ const HomeScreen: React.FC = () => {
 
                 <div className="flex items-center justify-between pt-4 border-t border-offwhite">
                   <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 rounded-full bg-olive/20 flex items-center justify-center text-olive font-bold text-xs">
-                      {item.owner.charAt(0)}
-                    </div>
+                    <img
+                      src={getAvatarBySeed(item.owner)}
+                      alt={item.owner}
+                      className="w-8 h-8 rounded-full border border-olive/20 object-cover"
+                    />
                     <span className="text-sm text-graphite/80">{item.owner}</span>
                   </div>
                   <button 
@@ -150,3 +183,4 @@ const HomeScreen: React.FC = () => {
 };
 
 export default HomeScreen;
+

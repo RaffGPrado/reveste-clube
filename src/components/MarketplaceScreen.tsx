@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Filter, Search, Heart, Star, ShoppingBag } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { getAvatarBySeed } from '../data/catalog';
 
 const MarketplaceScreen: React.FC = () => {
-  const { items, toggleLike, tradeItem, userStats, showToast, submitEvaluation } = useAppContext();
+  const { items, toggleLike, tradeItem, userStats, searchQuery, setSearchQuery, showToast, submitEvaluation } = useAppContext();
   const [selectedFilter, setSelectedFilter] = useState('todos');
   
   const [evaluatingItem, setEvaluatingItem] = useState<{id: number, title: string, owner: string} | null>(null);
@@ -21,8 +22,16 @@ const MarketplaceScreen: React.FC = () => {
   const filteredItems = items.filter(item => {
     const matchesFilter = selectedFilter === 'todos' || item.category === selectedFilter;
     const isAvailable = item.status === 'Disponível';
-    const isNotMine = item.owner !== 'Você'; 
-    return matchesFilter && isAvailable && isNotMine;
+    const isNotMine = item.owner !== 'Você';
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      (item.brand || '').toLowerCase().includes(q) ||
+      item.condition.toLowerCase().includes(q) ||
+      item.size.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q);
+    return matchesFilter && isAvailable && isNotMine && matchesSearch;
   });
 
   const handleTrade = (id: number, title: string, owner: string) => {
@@ -39,7 +48,7 @@ const MarketplaceScreen: React.FC = () => {
     if (evaluatingItem) {
       submitEvaluation({
         userName: evaluatingItem.owner,
-        userAvatar: `https://i.pravatar.cc/100?u=${evaluatingItem.owner.replace(' ', '')}`,
+        userAvatar: getAvatarBySeed(evaluatingItem.owner),
         rating: evalRating,
         comment: evalComment || 'Troca excelente!'
       });
@@ -66,14 +75,22 @@ const MarketplaceScreen: React.FC = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-graphite/60 w-5 h-5" />
             <input
               type="text"
-              placeholder="Buscar por marca, tipo, cor..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por marca, tipo, tamanho..."
               className="w-full pl-10 pr-4 py-3 bg-offwhite border-none rounded-2xl focus:ring-2 focus:ring-olive focus:outline-none transition-all"
             />
           </div>
 
-          <button className="flex items-center justify-center space-x-2 px-6 py-3 bg-navy text-white rounded-2xl hover:bg-navy/90 transition-colors">
+          <button
+            onClick={() => {
+              setSelectedFilter('todos');
+              setSearchQuery('');
+            }}
+            className="flex items-center justify-center space-x-2 px-6 py-3 bg-navy text-white rounded-2xl hover:bg-navy/90 transition-colors"
+          >
             <Filter className="w-5 h-5" />
-            <span className="font-semibold">Filtros</span>
+            <span className="font-semibold">Limpar Filtros</span>
           </button>
         </div>
 
@@ -151,9 +168,9 @@ const MarketplaceScreen: React.FC = () => {
                   <span className="text-xs text-graphite/60 font-medium">Valor de troca</span>
                   <span className="text-lg font-black text-olive leading-none">{item.credits} ₹</span>
                 </div>
-                <div className="flex -space-x-2">
+                <div className="flex items-center space-x-1.5">
                   <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                    <img src={`https://i.pravatar.cc/100?u=${item.owner.replace(' ', '')}`} alt={item.owner} />
+                    <img src={getAvatarBySeed(item.owner)} alt={item.owner} className="w-full h-full object-cover" />
                   </div>
                 </div>
               </div>

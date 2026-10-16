@@ -11,30 +11,26 @@ const CreditsScreen: React.FC = () => {
       id: 'Básico',
       price: 'R$ 29,90',
       desc: 'Para quem está começando a desapegar.',
-      features: ['Acesso à Comunidade Digital.', '1 peça grátis por mês', 'Conversão padrão de creditos', 'Logistica via PAC'],
+      features: ['+50 créditos de bônus na hora', 'Acesso à Comunidade Digital', '1 peça grátis por mês', 'Conversão padrão de créditos', 'Logística via PAC'],
       accent: 'gray'
     },
     {
       id: 'Intermediário',
       price: 'R$ 39,90',
       desc: 'Ideal para renovar o look.',
-      features: ['Todos os beneficios do plano basico', 'Desconto na compra de peças'],
+      features: ['+120 créditos de bônus na hora', 'Todos os benefícios do plano Básico', 'Desconto na troca de peças'],
       accent: 'olive'
     },
     {
       id: 'Premium',
       price: 'R$ 49,90',
       desc: 'O máximo da moda circular.',
-      features: ['Todos os beneficios anteriores', 'Prioridade no atendimento', 'Acesso a marcas famosas', 'Creditos em dobro', 'Logística via Sedex'],
+      features: ['+250 créditos de bônus na hora', 'Todos os benefícios anteriores', 'Prioridade no atendimento', 'Acesso a marcas famosas', 'Créditos em dobro', 'Logística via Sedex'],
       accent: 'yellow'
     }
   ];
 
-  const transactions = [
-    { id: 1, type: 'earned', amount: 45, description: 'Blusa vintage doada', date: '2 dias atrás' },
-    { id: 2, type: 'spent', amount: -60, description: 'Jaqueta jeans trocada', date: '3 dias atrás' },
-    { id: 3, type: 'earned', amount: 30, description: 'Bonus membro ' + userStats.level, date: 'Hoje' },
-  ];
+  const transactions = userStats.transactions || [];
 
   const handleUpgrade = (plan: string) => {
     if (userStats.level === plan) {

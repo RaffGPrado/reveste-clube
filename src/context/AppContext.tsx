@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { CheckCircle, AlertCircle, Info, X } from 'lucide-react';
+import { getAvatarBySeed, CLOTHING_CATALOG_BY_CATEGORY, AVATAR_OPTIONS } from '../data/catalog';
 
 // --- Interfaces ---
 export interface Item {
@@ -80,6 +81,7 @@ interface AppContextType {
   isOnboarded: boolean;
   currentScreen: string;
   isAvatarSelecting: boolean;
+  searchQuery: string;
   toasts: Toast[];
   chats: Chat[];
   evaluations: Evaluation[];
@@ -97,6 +99,7 @@ interface AppContextType {
   completeOnboarding: () => void;
   setCurrentScreen: (screen: string) => void;
   setIsAvatarSelecting: (selecting: boolean) => void;
+  setSearchQuery: (query: string) => void;
   logout: () => void;
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   removeToast: (id: number) => void;
@@ -106,31 +109,108 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const INITIAL_ITEMS: Item[] = [
-  { id: 1, image: 'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg', title: 'Blusa Vintage', brand: 'Zara', size: 'M', credits: 45, owner: 'Ana Silva', ownerEmail: 'ana@example.com', rating: 4.8, condition: 'Excelente', category: 'blusas', liked: false, status: 'Disponível' },
-  { id: 2, image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg', title: 'Jaqueta Jeans', brand: "Levi's", size: 'G', credits: 60, owner: 'Maria Santos', ownerEmail: 'maria@example.com', rating: 5.0, condition: 'Nova', category: 'blusas', liked: true, status: 'Disponível' },
-  { id: 3, image: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg', title: 'Vestido Floral', brand: 'H&M', size: 'P', credits: 55, owner: 'Julia Costa', ownerEmail: 'julia@example.com', rating: 4.9, condition: 'Muito bom', category: 'vestidos', liked: false, status: 'Disponível' }
+  { id: 1, image: CLOTHING_CATALOG_BY_CATEGORY.blusas[0].url, title: 'Camisa Verde Oliva', brand: 'Zara', size: 'M', credits: 45, owner: 'Ana Silva', ownerEmail: 'ana@example.com', rating: 4.8, condition: 'Excelente', category: 'blusas', liked: false, status: 'Disponível' },
+  { id: 2, image: CLOTHING_CATALOG_BY_CATEGORY.blusas[2].url, title: 'Jaqueta Jeans', brand: "Levi's", size: 'G', credits: 60, owner: 'Mateus Rocha', ownerEmail: 'mateus@example.com', rating: 5.0, condition: 'Nova', category: 'blusas', liked: true, status: 'Disponível' },
+  { id: 3, image: CLOTHING_CATALOG_BY_CATEGORY.vestidos[0].url, title: 'Vestido Mostarda com Bolso', brand: 'H&M', size: 'P', credits: 55, owner: 'Julia Costa', ownerEmail: 'julia@example.com', rating: 4.9, condition: 'Muito bom', category: 'vestidos', liked: false, status: 'Disponível' },
+  { id: 4, image: CLOTHING_CATALOG_BY_CATEGORY.calcas[0].url, title: 'Calça Jeans Clássica', brand: 'Renner', size: 'M', credits: 50, owner: 'Lucas Mendes', ownerEmail: 'lucas@example.com', rating: 4.9, condition: 'Excelente', category: 'calcas', liked: false, status: 'Disponível' },
+  { id: 5, image: CLOTHING_CATALOG_BY_CATEGORY.acessorios[0].url, title: 'Bolsa Tiracolo Couro', brand: 'Arezzo', size: 'Único', credits: 40, owner: 'Fernanda Souza', ownerEmail: 'fernanda@example.com', rating: 5.0, condition: 'Nova', category: 'acessorios', liked: false, status: 'Disponível' },
+  { id: 6, image: CLOTHING_CATALOG_BY_CATEGORY.blusas[1].url, title: 'Suéter Tricô Listrado', brand: 'Amaro', size: 'M', credits: 48, owner: 'Roberto Alves', ownerEmail: 'roberto@example.com', rating: 4.7, condition: 'Excelente', category: 'blusas', liked: false, status: 'Disponível' },
 ];
 
 const INITIAL_CHATS: Chat[] = [];
 
-const BUYER_NAMES = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Roberto Alves', 'Mariana Rocha', 'Gabriel Santos'];
+const BUYER_NAMES = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Roberto Alves', 'Mariana Rocha', 'Gabriel Santos', 'Mateus Rocha', 'Lucas Mendes'];
+
+function sanitizeLegacyAvatar(avatarUrl: string, seedName: string): string {
+  if (!avatarUrl) return '';
+  if (avatarUrl.includes('pravatar.cc') || avatarUrl.includes('pexels.com')) {
+    return getAvatarBySeed(seedName);
+  }
+  if (avatarUrl.startsWith('data:image/svg+xml') && !AVATAR_OPTIONS.some(a => a.url === avatarUrl)) {
+    const decoded = decodeURIComponent(avatarUrl);
+    const matched = AVATAR_OPTIONS.find(a => {
+      const bgMatch = decodeURIComponent(a.url).match(/rect width="200" height="200" rx="40" fill="(#[0-9A-Fa-f]{6})"/);
+      return bgMatch && decoded.includes(`fill="${bgMatch[1]}"`);
+    });
+    return matched ? matched.url : getAvatarBySeed(seedName);
+  }
+  return avatarUrl;
+}
 
 // --- Provider ---
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<Item[]>(() => {
     const saved = localStorage.getItem('reveste_items');
-    return saved ? JSON.parse(saved) : INITIAL_ITEMS;
+    if (saved) {
+      try {
+        const parsed: Item[] = JSON.parse(saved);
+        const initMap = new Map(INITIAL_ITEMS.map(i => [i.id, i]));
+        // Sincroniza os itens padrão (1..6) garantindo títulos e fotos atualizadas
+        const updated = parsed.map(item => {
+          const initItem = initMap.get(item.id);
+          if (initItem) {
+            return {
+              ...initItem,
+              owner: item.owner === 'Você' ? 'Você' : initItem.owner,
+              ownerEmail: item.owner === 'Você' ? item.ownerEmail : initItem.ownerEmail,
+              liked: item.liked,
+              status: item.status,
+            };
+          }
+          if (item.title.toLowerCase().includes('vintage') || item.image.includes('996329')) {
+            return {
+              ...item,
+              title: 'Camisa Verde Oliva',
+              image: CLOTHING_CATALOG_BY_CATEGORY.blusas[0].url,
+            };
+          }
+          if (item.title.toLowerCase().includes('floral')) {
+            return {
+              ...item,
+              title: 'Vestido Mostarda com Bolso',
+              image: CLOTHING_CATALOG_BY_CATEGORY.vestidos[0].url,
+            };
+          }
+          return item;
+        });
+        const existingIds = new Set(updated.map(i => i.id));
+        for (const initItem of INITIAL_ITEMS) {
+          if (!existingIds.has(initItem.id)) {
+            updated.push(initItem);
+          }
+        }
+        return updated;
+      } catch {
+        return INITIAL_ITEMS;
+      }
+    }
+    return INITIAL_ITEMS;
   });
 
   const [users, setUsers] = useState<Record<string, UserStats>>(() => {
     const saved = localStorage.getItem('reveste_users');
-    return saved ? JSON.parse(saved) : {
+    if (saved) {
+      try {
+        const parsed: Record<string, UserStats> = JSON.parse(saved);
+        const migrated: Record<string, UserStats> = {};
+        for (const [email, u] of Object.entries(parsed)) {
+          migrated[email] = {
+            ...u,
+            avatar: sanitizeLegacyAvatar(u.avatar, u.name || email),
+          };
+        }
+        return migrated;
+      } catch {
+        // fallback below
+      }
+    }
+    return {
       'admin@reveste.com': { 
         name: 'Admin User', 
         email: 'admin@reveste.com', 
         location: 'Recife, PE', 
         instagramHandle: 'reveste.clube',
-        avatar: 'https://i.pravatar.cc/150?u=admin', 
+        avatar: getAvatarBySeed('Admin User'), 
         credits: 0, 
         donations: 0, 
         trades: 0, 
@@ -146,24 +226,51 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [isOnboarded, setIsOnboarded] = useState(() => localStorage.getItem('reveste_onboarded') === 'true');
   const [currentScreen, setCurrentScreen] = useState('home');
   const [isAvatarSelecting, setIsAvatarSelecting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [chats, setChats] = useState<Chat[]>(() => {
     const saved = localStorage.getItem('reveste_chats');
-    return saved ? JSON.parse(saved) : INITIAL_CHATS;
+    if (saved) {
+      try {
+        const parsed: Chat[] = JSON.parse(saved);
+        return parsed.map(c => ({
+          ...c,
+          userAvatar: getAvatarBySeed(c.userName),
+        }));
+      } catch {
+        return INITIAL_CHATS;
+      }
+    }
+    return INITIAL_CHATS;
   });
   const [evaluations, setEvaluations] = useState<Evaluation[]>(() => {
     const saved = localStorage.getItem('reveste_evaluations');
-    return saved ? JSON.parse(saved) : [];
+    if (saved) {
+      try {
+        const parsed: Evaluation[] = JSON.parse(saved);
+        return parsed.map(ev => ({
+          ...ev,
+          userAvatar: getAvatarBySeed(ev.userName),
+        }));
+      } catch {
+        return [];
+      }
+    }
+    return [];
   });
 
   useEffect(() => {
-    localStorage.setItem('reveste_items', JSON.stringify(items));
-    localStorage.setItem('reveste_users', JSON.stringify(users));
-    localStorage.setItem('reveste_chats', JSON.stringify(chats));
-    localStorage.setItem('reveste_evaluations', JSON.stringify(evaluations));
-    localStorage.setItem('reveste_onboarded', isOnboarded.toString());
-    if (currentUserEmail) localStorage.setItem('reveste_current_user', currentUserEmail);
-    else localStorage.removeItem('reveste_current_user');
+    try {
+      localStorage.setItem('reveste_items', JSON.stringify(items));
+      localStorage.setItem('reveste_users', JSON.stringify(users));
+      localStorage.setItem('reveste_chats', JSON.stringify(chats));
+      localStorage.setItem('reveste_evaluations', JSON.stringify(evaluations));
+      localStorage.setItem('reveste_onboarded', isOnboarded.toString());
+      if (currentUserEmail) localStorage.setItem('reveste_current_user', currentUserEmail);
+      else localStorage.removeItem('reveste_current_user');
+    } catch {
+      console.warn('Limite de armazenamento do navegador atingido ao salvar dados.');
+    }
   }, [items, users, chats, evaluations, currentUserEmail, isOnboarded]);
 
   const userStats = currentUserEmail && users[currentUserEmail] 
@@ -244,7 +351,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setUsers(prev => ({ ...prev, [userData.email]: newUser }));
     setCurrentUserEmail(userData.email);
     setIsAuthenticated(true);
-    showToast(`Bem-vinda, ${userData.name}!`, 'success');
+    showToast(`Bem-vinda(o), ${userData.name}!`, 'success');
   };
 
   const login = (email: string) => {
@@ -271,7 +378,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const changePlan = (plan: string) => {
     if (currentUserEmail) {
-      const bonus = plan === 'Básico' ? 50 : plan === 'Plus' ? 120 : plan === 'Premium' ? 250 : 0;
+      const bonus = plan === 'Básico' ? 50 : (plan === 'Intermediário' || plan === 'Plus') ? 120 : plan === 'Premium' ? 250 : 0;
       const newTransaction: Transaction = {
         id: Date.now(),
         type: 'earned',
@@ -319,9 +426,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const addDonation = (newItem: Partial<Item>) => {
+    const selectedCategory = newItem.category || 'blusas';
+    const categoryDefaultImage =
+      CLOTHING_CATALOG_BY_CATEGORY[selectedCategory]?.[0]?.url ||
+      CLOTHING_CATALOG_BY_CATEGORY.blusas[0].url;
+
     const item: Item = {
-      id: items.length + 1,
-      image: newItem.image || 'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
+      id: Date.now(),
+      image: newItem.image || categoryDefaultImage,
       title: newItem.title || 'Novo Item',
       brand: newItem.brand || 'Marca',
       size: newItem.size || 'M',
@@ -330,20 +442,18 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ownerEmail: currentUserEmail || '',
       rating: 5.0,
       condition: newItem.condition || 'Nova',
-      category: newItem.category || 'outros',
+      category: selectedCategory,
       liked: false,
       status: 'Disponível'
     };
     setItems(prev => [item, ...prev]);
     
-    // Move side effects out of render phase
     const getRandomChat = (_itemId: number, itemTitle: string, itemBrand: string, itemSize: string) => {
       const randomName = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)];
-      const isFemale = ['Fernanda Souza', 'Carla Mendonça', 'Beatriz Lima', 'Mariana Rocha'].includes(randomName);
       return {
         id: Date.now(),
         userName: randomName,
-        userAvatar: `https://i.pravatar.cc/150?u=${isFemale ? 'female' : 'male'}${randomName.replace(' ', '')}`,
+        userAvatar: getAvatarBySeed(randomName),
         lastMessage: `Olá! Vi sua peça ${itemTitle} da ${itemBrand}. Qual o real estado?`,
         time: 'Agora',
         unread: 1,
@@ -384,9 +494,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   return (
     <AppContext.Provider value={{ 
-      items, userStats, isAuthenticated, isOnboarded, currentScreen, isAvatarSelecting, toasts, chats, evaluations,
+      items, userStats, isAuthenticated, isOnboarded, currentScreen, isAvatarSelecting, searchQuery, toasts, chats, evaluations,
       toggleLike, tradeItem, addDonation, login, signup, setAvatar, changePlan, logout, completeOnboarding: () => setIsOnboarded(true),
-      setCurrentScreen, setIsAvatarSelecting, showToast, removeToast, sendChatMessage, markChatAsRead, submitEvaluation, updateUserStats
+      setCurrentScreen, setIsAvatarSelecting, setSearchQuery, showToast, removeToast, sendChatMessage, markChatAsRead, submitEvaluation, updateUserStats
     }}>
       {children}
       <div className="fixed top-6 right-6 z-[1000] flex flex-col gap-3">
@@ -409,3 +519,4 @@ export const useAppContext = () => {
   if (!context) throw new Error('useAppContext must be used within an AppProvider');
   return context;
 };
+
