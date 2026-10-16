@@ -2,20 +2,10 @@ import React from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Check, ArrowRight } from 'lucide-react';
 import logo from '../assets/logo.png';
+import { AVATAR_OPTIONS } from '../data/catalog';
 
 const AvatarSelectionScreen: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
   const { setAvatar, userStats } = useAppContext();
-  
-  const avatars = [
-    'https://i.pravatar.cc/150?u=1',
-    'https://i.pravatar.cc/150?u=2',
-    'https://i.pravatar.cc/150?u=3',
-    'https://i.pravatar.cc/150?u=4',
-    'https://i.pravatar.cc/150?u=5',
-    'https://i.pravatar.cc/150?u=6',
-    'https://i.pravatar.cc/150?u=7',
-    'https://i.pravatar.cc/150?u=8',
-  ];
 
   const handleSelect = (url: string) => {
     setAvatar(url);
@@ -36,19 +26,20 @@ const AvatarSelectionScreen: React.FC<{ onComplete: () => void }> = ({ onComplet
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-          {avatars.map((url, i) => (
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-5">
+          {AVATAR_OPTIONS.map((avatar) => (
             <button
-              key={i}
-              onClick={() => handleSelect(url)}
+              key={avatar.id}
+              type="button"
+              onClick={() => handleSelect(avatar.url)}
               className={`relative aspect-square rounded-[2rem] overflow-hidden border-4 transition-all duration-300 ${
-                userStats.avatar === url 
+                userStats.avatar === avatar.url 
                   ? 'border-olive scale-105 shadow-xl rotate-2' 
-                  : 'border-transparent hover:border-olive/20 opacity-60 hover:opacity-100'
+                  : 'border-transparent hover:border-olive/20 opacity-75 hover:opacity-100'
               }`}
             >
-              <img src={url} className="w-full h-full object-cover" alt={`Avatar ${i}`} />
-              {userStats.avatar === url && (
+              <img src={avatar.url} className="w-full h-full object-cover" alt="Avatar" />
+              {userStats.avatar === avatar.url && (
                 <div className="absolute inset-0 bg-olive/20 flex items-center justify-center">
                   <div className="bg-white rounded-full p-2 shadow-lg">
                     <Check className="w-6 h-6 text-olive" />
@@ -77,3 +68,5 @@ const AvatarSelectionScreen: React.FC<{ onComplete: () => void }> = ({ onComplet
 };
 
 export default AvatarSelectionScreen;
+
+

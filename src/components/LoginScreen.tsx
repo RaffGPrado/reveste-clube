@@ -3,6 +3,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin } from 'lucide-react'
 import { useAppContext } from '../context/AppContext';
 import fullLogo from '../assets/full_logo.jpg';
 import logo from '../assets/logo.png';
+import { AVATAR_OPTIONS } from '../data/catalog';
 
 export const LoginScreen: React.FC = () => {
   const { login, signup, showToast } = useAppContext();
@@ -23,7 +24,7 @@ export const LoginScreen: React.FC = () => {
       }
     } else {
       signup({ name, email, location, instagramHandle: '' });
-      showToast(`Bem-vinda, ${name}! Quase lá...`, 'success');
+      showToast(`Bem-vinda(o), ${name}! Quase lá...`, 'success');
     }
   };
 
@@ -45,8 +46,8 @@ export const LoginScreen: React.FC = () => {
 
         <div className="relative z-10 flex items-center space-x-4 text-white/80 font-bold">
           <div className="flex -space-x-3">
-            {[1, 2, 3, 4].map(i => (
-              <img key={i} src={`https://i.pravatar.cc/100?u=${i}`} className="w-10 h-10 rounded-full border-2 border-navy" alt="Avatar" />
+            {AVATAR_OPTIONS.slice(0, 4).map(avatar => (
+              <img key={avatar.id} src={avatar.url} className="w-10 h-10 rounded-full border-2 border-navy bg-white" alt={avatar.name} />
             ))}
           </div>
           <span>+2.000 membros já estão trocando!</span>
