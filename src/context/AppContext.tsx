@@ -96,6 +96,7 @@ interface AppContextType {
   signup: (userData: { name: string; email: string; location: string; instagramHandle: string }) => void;
   setAvatar: (avatarUrl: string) => void;
   changePlan: (plan: string) => void;
+  removePlan: () => void;
   completeOnboarding: () => void;
   setCurrentScreen: (screen: string) => void;
   setIsAvatarSelecting: (selecting: boolean) => void;
@@ -376,8 +377,29 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
+  const removePlan = () => {
+    if (currentUserEmail) {
+      setUsers(prev => {
+        const currentUser = prev[currentUserEmail];
+        if (!currentUser) return prev;
+        return {
+          ...prev,
+          [currentUserEmail]: {
+            ...currentUser,
+            level: 'Nenhum'
+          }
+        };
+      });
+      showToast('Plano removido com sucesso! Você agora está sem plano.', 'info');
+    }
+  };
+
   const changePlan = (plan: string) => {
     if (currentUserEmail) {
+      if (!plan || plan === 'Nenhum' || plan === 'Sem plano') {
+        removePlan();
+        return;
+      }
       const bonus = plan === 'Básico' ? 50 : (plan === 'Intermediário' || plan === 'Plus') ? 120 : plan === 'Premium' ? 250 : 0;
       const newTransaction: Transaction = {
         id: Date.now(),
@@ -495,7 +517,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   return (
     <AppContext.Provider value={{ 
       items, userStats, isAuthenticated, isOnboarded, currentScreen, isAvatarSelecting, searchQuery, toasts, chats, evaluations,
-      toggleLike, tradeItem, addDonation, login, signup, setAvatar, changePlan, logout, completeOnboarding: () => setIsOnboarded(true),
+      toggleLike, tradeItem, addDonation, login, signup, setAvatar, changePlan, removePlan, logout, completeOnboarding: () => setIsOnboarded(true),
       setCurrentScreen, setIsAvatarSelecting, setSearchQuery, showToast, removeToast, sendChatMessage, markChatAsRead, submitEvaluation, updateUserStats
     }}>
       {children}

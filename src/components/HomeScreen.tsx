@@ -41,12 +41,14 @@ const HomeScreen: React.FC = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-navy">Dashboard</h1>
-            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
-              (userStats.level === 'Intermediário' || userStats.level === 'Plus') ? 'bg-olive/10 text-olive border-olive/20' :
-                'bg-offwhite text-graphite/60 border-gray-200'
-              }`}>
-              Membro {userStats.level}
-            </span>
+            {userStats.level && userStats.level !== 'Nenhum' && userStats.level !== 'Sem plano' && (
+              <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${userStats.level === 'Premium' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
+                (userStats.level === 'Intermediário' || userStats.level === 'Plus') ? 'bg-olive/10 text-olive border-olive/20' :
+                  'bg-offwhite text-graphite/60 border-gray-200'
+                }`}>
+                Membro {userStats.level}
+              </span>
+            )}
           </div>
           <p className="text-graphite">Seja bem-vindo(a), {userStats.name.split(' ')[0]}! </p>
         </div>

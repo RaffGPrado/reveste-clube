@@ -4,7 +4,8 @@ import { useAppContext } from '../context/AppContext';
 import { CLOTHING_CATALOG_BY_CATEGORY, compressImageFile, getAvatarBySeed } from '../data/catalog';
 
 const ProfileScreen: React.FC = () => {
-  const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting, showToast } = useAppContext();
+  const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting, showToast, removePlan } = useAppContext();
+  const hasPlan = Boolean(userStats.level && userStats.level !== 'Nenhum' && userStats.level !== 'Sem plano');
   const [activeTab, setActiveTab] = useState('guarda-roupa');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -140,10 +141,21 @@ const ProfileScreen: React.FC = () => {
             <div className="flex-1 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-4xl font-black text-navy">{userStats.name}</h1>
-                <span className="bg-yellow-50 text-yellow-600 border border-yellow-100 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center space-x-2 shadow-sm">
-                  <Award className="w-3.5 h-3.5" />
-                  <span>Membro {userStats.level}</span>
-                </span>
+                {hasPlan && (
+                  <div className="flex items-center gap-2 bg-yellow-50 text-yellow-700 border border-yellow-200 pl-3.5 pr-2 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">
+                    <div className="flex items-center space-x-1.5">
+                      <Award className="w-3.5 h-3.5 text-yellow-600" />
+                      <span>Membro {userStats.level}</span>
+                    </div>
+                    <button
+                      onClick={() => removePlan()}
+                      className="px-2 py-0.5 bg-white hover:bg-red-50 text-graphite/60 hover:text-red-600 rounded-full text-[9px] font-bold tracking-normal transition-colors border border-yellow-200 hover:border-red-200 cursor-pointer shadow-2xs"
+                      title="Remover plano"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <p className="text-graphite/60 font-bold text-sm flex items-center gap-1.5">
@@ -542,6 +554,27 @@ const ProfileScreen: React.FC = () => {
             </div>
 
             <div className="p-8 space-y-4">
+              {hasPlan && (
+                <button
+                  onClick={() => {
+                    removePlan();
+                    setIsSettingsModalOpen(false);
+                  }}
+                  className="w-full p-5 bg-offwhite rounded-2xl border border-gray-100 flex items-center gap-4 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all group cursor-pointer"
+                >
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-yellow-600 group-hover:bg-red-600 group-hover:text-white transition-colors">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="font-black text-sm uppercase">Remover Plano ({userStats.level})</p>
+                    <p className="text-[10px] font-bold text-graphite/40 uppercase">Ficar sem plano de assinatura</p>
+                  </div>
+                  <span className="text-xs font-black text-red-500 uppercase px-3 py-1.5 bg-white rounded-xl border border-red-100 shadow-sm">
+                    Remover
+                  </span>
+                </button>
+              )}
+
               <button
                 onClick={handleResetApp}
                 className="w-full p-5 bg-offwhite rounded-2xl border border-gray-100 flex items-center gap-4 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all group"

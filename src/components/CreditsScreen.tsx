@@ -1,10 +1,11 @@
 import React from 'react';
-import { TrendingUp, TrendingDown, Plus, Gift, Star, Award, CreditCard, History, Check } from 'lucide-react';
+import { TrendingUp, TrendingDown, Plus, Gift, Star, Award, CreditCard, History, Check, X } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 
 const CreditsScreen: React.FC = () => {
-  const { userStats, changePlan, showToast } = useAppContext();
+  const { userStats, changePlan, removePlan, showToast } = useAppContext();
   const currentCredits = userStats.credits;
+  const hasPlan = Boolean(userStats.level && userStats.level !== 'Nenhum' && userStats.level !== 'Sem plano');
 
   const plans = [
     {
@@ -62,12 +63,23 @@ const CreditsScreen: React.FC = () => {
           </div>
 
           <div className="mt-12">
-            <div className="bg-white/10 px-6 py-4 rounded-2xl border border-white/20">
-              <p className="text-xs font-black uppercase tracking-widest text-white/60 mb-1">Status da Conta</p>
-              <div className="flex items-center space-x-2">
-                <Award className={`w-5 h-5 ${userStats.level === 'Premium' ? 'text-yellow-400' : 'text-white'}`} />
-                <span className="text-xl font-bold">Membro {userStats.level}</span>
+            <div className="bg-white/10 px-6 py-4 rounded-2xl border border-white/20 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest text-white/60 mb-1">Status da Conta</p>
+                <div className="flex items-center space-x-2">
+                  <Award className={`w-5 h-5 ${userStats.level === 'Premium' ? 'text-yellow-400' : 'text-white'}`} />
+                  <span className="text-xl font-bold">{hasPlan ? `Membro ${userStats.level}` : 'Sem plano ativo'}</span>
+                </div>
               </div>
+              {hasPlan && (
+                <button
+                  onClick={() => removePlan()}
+                  className="px-4 py-2 bg-white/20 hover:bg-red-500/90 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm hover:shadow active:scale-95"
+                  title="Ficar sem plano"
+                >
+                  Remover
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -139,16 +151,27 @@ const CreditsScreen: React.FC = () => {
                 </ul>
               </div>
 
-              <button
-                onClick={() => handleUpgrade(plan.id)}
-                disabled={userStats.level === plan.id}
-                className={`w-full mt-8 py-4 rounded-2xl font-black text-sm transition-all ${userStats.level === plan.id
-                  ? 'bg-offwhite text-graphite/60 cursor-default'
-                  : 'bg-olive text-white shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px]'
-                  }`}
-              >
-                {userStats.level === plan.id ? 'PLANO ATUAL' : 'ASSINAR AGORA'}
-              </button>
+              {userStats.level === plan.id ? (
+                <div className="mt-8 flex flex-col gap-2">
+                  <div className="w-full py-3 bg-olive/10 text-olive text-center rounded-2xl font-black text-xs uppercase tracking-wider border border-olive/20">
+                    ✓ Plano Atual
+                  </div>
+                  <button
+                    onClick={() => removePlan()}
+                    className="w-full py-3 bg-offwhite hover:bg-red-50 text-graphite/70 hover:text-red-600 rounded-2xl font-black text-xs uppercase tracking-wider transition-all border border-gray-200 hover:border-red-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                  >
+                    <X className="w-4 h-4" />
+                    Remover
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleUpgrade(plan.id)}
+                  className="w-full mt-8 py-4 rounded-2xl font-black text-sm bg-olive text-white shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] transition-all cursor-pointer active:scale-95"
+                >
+                  ASSINAR AGORA
+                </button>
+              )}
             </div>
           ))}
         </div>
