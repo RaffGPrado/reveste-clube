@@ -1,23 +1,25 @@
-import React, { useState } from 'react';
-import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut, Upload, Check } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { CLOTHING_CATALOG_BY_CATEGORY, compressImageFile, getAvatarBySeed } from '../data/catalog';
 
 const ProfileScreen: React.FC = () => {
-  const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting } = useAppContext();
+  const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting, showToast } = useAppContext();
   const [activeTab, setActiveTab] = useState('guarda-roupa');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [customUploadInfo, setCustomUploadInfo] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const natureBanner = "https://images.pexels.com/photos/1424239/pexels-photo-1424239.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1";
 
-  const mockImages = [
-    'https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg',
-    'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg',
-    'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg',
-    'https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg',
-    'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg',
-    'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg'
+  const categories = [
+    { id: 'blusas', label: 'Blusas & Casacos', defaultSize: 'M' },
+    { id: 'calcas', label: 'Calças & Jeans', defaultSize: 'M' },
+    { id: 'vestidos', label: 'Vestidos', defaultSize: 'M' },
+    { id: 'acessorios', label: 'Acessórios & Bolsas', defaultSize: 'Único' },
   ];
 
   // Donation Form State
@@ -27,9 +29,48 @@ const ProfileScreen: React.FC = () => {
     size: 'M',
     condition: 'Excelente',
     category: 'blusas',
-    credits: 30,
-    image: mockImages[0]
+    credits: 40,
+    image: CLOTHING_CATALOG_BY_CATEGORY.blusas[0].url
   });
+
+  const currentCategoryPhotos = CLOTHING_CATALOG_BY_CATEGORY[formData.category] || CLOTHING_CATALOG_BY_CATEGORY.blusas;
+
+  const handleCategoryChange = (newCategory: string) => {
+    const photos = CLOTHING_CATALOG_BY_CATEGORY[newCategory] || CLOTHING_CATALOG_BY_CATEGORY.blusas;
+    const isUsingCustomUpload = customUploadInfo !== null;
+    setFormData(prev => ({
+      ...prev,
+      category: newCategory,
+      size: newCategory === 'acessorios' ? 'Único' : (prev.size === 'Único' ? 'M' : prev.size),
+      image: isUsingCustomUpload ? prev.image : photos[0].url,
+    }));
+  };
+
+  const handleConditionChange = (newCondition: string) => {
+    const suggestedCredits = newCondition === 'Nova' ? 50 : newCondition === 'Excelente' ? 40 : 30;
+    setFormData(prev => ({
+      ...prev,
+      condition: newCondition,
+      credits: suggestedCredits,
+    }));
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingImage(true);
+    try {
+      const compressedDataUrl = await compressImageFile(file);
+      setFormData(prev => ({ ...prev, image: compressedDataUrl }));
+      setCustomUploadInfo('Sua foto foi carregada');
+      showToast('Foto adicionada com sucesso!', 'success');
+    } catch {
+      showToast('Não foi possível carregar essa imagem. Tente outra foto.', 'error');
+    } finally {
+      setIsUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Edit Profile State
   const [editData, setEditData] = useState({
@@ -44,8 +85,15 @@ const ProfileScreen: React.FC = () => {
     e.preventDefault();
     addDonation(formData);
     setIsModalOpen(false);
+    setCustomUploadInfo(null);
     setFormData({
-      title: '', brand: '', size: 'M', condition: 'Excelente', category: 'blusas', credits: 30, image: mockImages[0]
+      title: '',
+      brand: '',
+      size: 'M',
+      condition: 'Excelente',
+      category: 'blusas',
+      credits: 40,
+      image: CLOTHING_CATALOG_BY_CATEGORY.blusas[0].url
     });
   };
 
@@ -76,7 +124,7 @@ const ProfileScreen: React.FC = () => {
             <div className="relative group">
               <div className="w-36 h-32 md:w-52 md:h-52 bg-white rounded-full p-2 shadow-xl border-4 border-white">
                 <img
-                  src={userStats.avatar || "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg"}
+                  src={userStats.avatar || getAvatarBySeed(userStats.name || 'Visitante')}
                   alt="Profile"
                   className="w-full h-full object-cover rounded-full"
                 />
@@ -252,52 +300,127 @@ const ProfileScreen: React.FC = () => {
 
       {/* Donation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-300 shadow-2xl">
-            <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-lg max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in duration-300 shadow-2xl my-auto">
+            <div className="p-6 md:p-8 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
               <h2 className="text-2xl font-black text-navy">Doar nova peça</h2>
               <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-offwhite rounded-full transition-colors">
                 <X className="w-6 h-6 text-graphite/40" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <div className="space-y-3">
-                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Escolha uma imagem (Simulação)</label>
-                <div className="grid grid-cols-6 gap-2">
-                  {mockImages.map((img, i) => (
+            <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-5">
+              {/* 1. Categoria (muda automaticamente as fotos sugeridas) */}
+              <div className="space-y-2">
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">1. Categoria da Peça</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {categories.map(cat => (
                     <button
-                      key={i}
+                      key={cat.id}
                       type="button"
-                      onClick={() => setFormData({ ...formData, image: img })}
-                      className={`relative aspect-square rounded-xl overflow-hidden border-4 transition-all ${formData.image === img ? 'border-olive scale-95 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
-                        }`}
+                      onClick={() => handleCategoryChange(cat.id)}
+                      className={`py-3 px-4 rounded-xl text-xs font-black transition-all border-2 ${
+                        formData.category === cat.id
+                          ? 'bg-olive text-white border-olive shadow-sm'
+                          : 'bg-offwhite text-graphite/70 border-transparent hover:border-olive/20'
+                      }`}
                     >
-                      <img src={img} className="w-full h-full object-cover" alt="Opção" />
+                      {cat.label}
                     </button>
                   ))}
                 </div>
               </div>
 
+              {/* 2. Imagem correspondente à categoria OU Upload comprimido */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">
+                    2. Foto da Peça ({categories.find(c => c.id === formData.category)?.label})
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingImage}
+                    className="text-xs font-black text-olive hover:underline flex items-center gap-1"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isUploadingImage ? 'Carregando...' : 'Enviar minha foto'}</span>
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </div>
+
+                {customUploadInfo && (
+                  <div className="flex items-center justify-between bg-olive/10 border border-olive/20 px-4 py-2.5 rounded-xl">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img src={formData.image} alt="Upload" className="w-10 h-10 rounded-lg object-cover border border-white shadow-sm" />
+                      <p className="text-xs font-black text-olive flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" /> Foto da sua peça selecionada
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomUploadInfo(null);
+                        setFormData(prev => ({ ...prev, image: currentCategoryPhotos[0].url }));
+                      }}
+                      className="text-[10px] font-black text-graphite/60 hover:text-red-500 uppercase ml-2"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-4 gap-2.5">
+                  {currentCategoryPhotos.map((photo, i) => {
+                    const isSelected = formData.image === photo.url && !customUploadInfo;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => {
+                          setCustomUploadInfo(null);
+                          setFormData({ ...formData, image: photo.url });
+                        }}
+                        className={`relative aspect-square rounded-2xl overflow-hidden border-4 transition-all ${
+                          isSelected
+                            ? 'border-olive scale-95 shadow-lg'
+                            : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img src={photo.url} className="w-full h-full object-cover" alt="Opção" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Título da Peça */}
               <div className="space-y-2">
-                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">O que você vai doar?</label>
+                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Nome / Descrição da Peça</label>
                 <input
                   required
                   type="text"
-                  placeholder="Ex: Blusa Floral, Calça Jeans..."
-                  className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                  placeholder="Ex: Calça Jeans Mom, Vestido Linho, Jaqueta..."
+                  className="w-full px-5 py-3.5 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
                   value={formData.title}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
                 />
               </div>
 
+              {/* 4. Marca e Tamanho */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Marca</label>
                   <input
                     type="text"
-                    placeholder="Ex: Zara, Nike..."
-                    className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                    placeholder="Ex: Zara, Levi's, Renner..."
+                    className="w-full px-5 py-3.5 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
                     value={formData.brand}
                     onChange={e => setFormData({ ...formData, brand: e.target.value })}
                   />
@@ -305,27 +428,32 @@ const ProfileScreen: React.FC = () => {
                 <div className="space-y-2">
                   <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Tamanho</label>
                   <select
-                    className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium appearance-none"
+                    className="w-full px-5 py-3.5 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium appearance-none"
                     value={formData.size}
                     onChange={e => setFormData({ ...formData, size: e.target.value })}
                   >
-                    <option>PP</option>
-                    <option>P</option>
-                    <option>M</option>
-                    <option>G</option>
-                    <option>GG</option>
+                    <option value="Único">Único</option>
+                    <option value="PP">PP</option>
+                    <option value="P">P</option>
+                    <option value="M">M</option>
+                    <option value="G">G</option>
+                    <option value="GG">GG</option>
                   </select>
                 </div>
               </div>
 
+              {/* 5. Condição e Créditos */}
               <div className="space-y-2">
-                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Condição</label>
+                <div className="flex justify-between items-center">
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Condição da Peça</label>
+                  <span className="text-xs font-black text-olive">Valor: {formData.credits} Créditos (₹)</span>
+                </div>
                 <div className="flex gap-2">
                   {['Nova', 'Excelente', 'Muito bom'].map(c => (
                     <button
                       key={c}
                       type="button"
-                      onClick={() => setFormData({ ...formData, condition: c })}
+                      onClick={() => handleConditionChange(c)}
                       className={`flex-1 py-3 rounded-xl text-xs font-bold transition-all ${formData.condition === c ? 'bg-olive text-white' : 'bg-offwhite text-graphite/60 hover:bg-gray-100'
                         }`}
                     >
@@ -337,9 +465,9 @@ const ProfileScreen: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
+                className="w-full bg-olive text-white py-4 rounded-2xl font-black text-base md:text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
               >
-                PUBLICAR E GANHAR CRÉDITOS
+                PUBLICAR E GANHAR +{formData.credits} CRÉDITOS
               </button>
             </form>
           </div>
