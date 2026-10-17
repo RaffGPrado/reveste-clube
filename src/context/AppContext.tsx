@@ -415,7 +415,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       const bonus = plan === 'Básico' ? 50 
         : (plan === 'Intermediário' || plan === 'Plus') ? 120 
         : plan === 'Premium' ? 250 
-        : (plan === 'Fit' || plan === 'Maternidade' || plan === 'Transição') ? 180 
         : 0;
       const newTransaction: Transaction = {
         id: Date.now(),

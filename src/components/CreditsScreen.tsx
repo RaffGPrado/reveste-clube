@@ -32,48 +32,6 @@ const CreditsScreen: React.FC = () => {
     }
   ];
 
-  const specialPlans = [
-    {
-      id: 'Fit',
-      tagline: 'Perda ou ganho de peso',
-      price: 'R$ 44,90',
-      desc: 'Ideal para fases de transformação física, garantindo roupas no caimento certo sem gastar fortunas renovando o guarda-roupa.',
-      features: [
-        '+180 ReVeste Coins de bônus na hora',
-        'Trocas ilimitadas de numeração e tamanho',
-        'Devolução facilitada caso a peça não vista bem',
-        'Consultoria expressa de caimento e modelagem'
-      ],
-      accent: 'olive'
-    },
-    {
-      id: 'Maternidade',
-      tagline: 'Gravidez e amamentação',
-      price: 'R$ 44,90',
-      desc: 'Acompanhe todas as fases da gestação e pós-parto com roupas confortáveis e funcionais que se adaptam ao seu momento.',
-      features: [
-        '+180 ReVeste Coins de bônus na hora',
-        'Peças adaptáveis para gestantes e lactantes',
-        'Renovação expressa por trimestre gestacional',
-        'Prioridade no envio de roupas adaptadas'
-      ],
-      accent: 'olive'
-    },
-    {
-      id: 'Transição',
-      tagline: 'Troca de estilo frequente',
-      price: 'R$ 44,90',
-      desc: 'Para quem está mudando de carreira, rotina ou quer experimentar novas estéticas sem compromisso financeiro pesado.',
-      features: [
-        '+180 ReVeste Coins de bônus na hora',
-        'Troca de estilo frequente e sem carência',
-        'Acesso prioritário a desapegos de tendência',
-        'Curadoria personalizada de combinações'
-      ],
-      accent: 'olive'
-    }
-  ];
-
   const transactions = userStats.transactions || [];
 
   const handleUpgrade = (plan: string) => {
@@ -190,87 +148,6 @@ const CreditsScreen: React.FC = () => {
                     <span className="text-graphite/60 font-bold text-sm">/mês</span>
                   </div>
                   <p className="text-graphite text-sm mt-2 font-medium">{plan.desc}</p>
-                </div>
-
-                <ul className="space-y-3">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-center space-x-3 text-sm font-bold text-graphite/80">
-                      <div className="w-5 h-5 bg-olive/10 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 text-olive" />
-                      </div>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {userStats.level === plan.id ? (
-                <div className="mt-8 flex flex-col gap-2">
-                  <div className="w-full py-3 bg-olive/10 text-olive text-center rounded-2xl font-black text-xs uppercase tracking-wider border border-olive/20">
-                    ✓ Plano Atual
-                  </div>
-                  <button
-                    onClick={() => removePlan()}
-                    className="w-full py-3 bg-offwhite hover:bg-red-50 text-graphite/70 hover:text-red-600 rounded-2xl font-black text-xs uppercase tracking-wider transition-all border border-gray-200 hover:border-red-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                  >
-                    <X className="w-4 h-4" />
-                    Remover
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => handleUpgrade(plan.id)}
-                  className="w-full mt-8 py-4 rounded-2xl font-black text-sm bg-olive text-white shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] transition-all cursor-pointer active:scale-95"
-                >
-                  ASSINAR AGORA
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Seção de Planos Especiais */}
-      <div className="bg-[#1c3829]/10 border-2 border-olive/30 rounded-[3rem] p-8 md:p-12 space-y-8 relative overflow-hidden shadow-sm">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 bg-olive text-white px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Planos Especiais</span>
-          </div>
-          <h2 className="text-3xl font-black text-navy">Planos Especiais</h2>
-          <p className="text-graphite font-medium">
-            Desenvolvidos para fases únicas da sua vida: perda ou ganho de peso, maternidade ou transição de estilo.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {specialPlans.map((plan) => (
-            <div
-              key={plan.id}
-              className={`bg-white rounded-[2.5rem] p-8 border-2 transition-all duration-300 flex flex-col justify-between ${userStats.level === plan.id
-                ? 'border-olive shadow-xl shadow-olive/15 scale-105 relative'
-                : 'border-olive/20 hover:border-olive/50 shadow-sm'
-                }`}
-            >
-              {userStats.level === plan.id && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-olive text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-md">
-                  Plano Atual
-                </div>
-              )}
-
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-2xl font-black text-navy">{plan.id}</h3>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 bg-olive/10 text-olive rounded-full">
-                      {plan.tagline}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline space-x-1 mt-2">
-                    <span className="text-3xl font-black text-olive">{plan.price}</span>
-                    <span className="text-graphite/60 font-bold text-sm">/mês</span>
-                  </div>
-                  <p className="text-graphite text-sm mt-3 font-medium leading-relaxed">{plan.desc}</p>
                 </div>
 
                 <ul className="space-y-3">
