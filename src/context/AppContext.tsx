@@ -28,7 +28,12 @@ export interface Transaction {
   date: string;
 }
 
-interface UserStats {
+export interface UserPreferences {
+  preferredSizes: string[];
+  preferredCategories: string[];
+}
+
+export interface UserStats {
   name: string;
   email: string;
   location: string;
@@ -40,6 +45,7 @@ interface UserStats {
   rating: number;
   level: string;
   transactions: Transaction[];
+  preferences?: UserPreferences;
 }
 
 interface Toast {
@@ -93,7 +99,7 @@ interface AppContextType {
   submitEvaluation: (evaluation: Omit<Evaluation, 'id' | 'date'>) => void;
   updateUserStats: (stats: Partial<UserStats>) => void;
   login: (email: string) => boolean;
-  signup: (userData: { name: string; email: string; location: string; instagramHandle: string }) => void;
+  signup: (userData: { name: string; email: string; location: string; instagramHandle: string; preferences?: UserPreferences }) => void;
   setAvatar: (avatarUrl: string) => void;
   changePlan: (plan: string) => void;
   removePlan: () => void;
@@ -217,7 +223,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         trades: 0, 
         rating: 5.0, 
         level: 'Nenhum',
-        transactions: []
+        transactions: [],
+        preferences: {
+          preferredSizes: ['M'],
+          preferredCategories: ['blusas', 'calcas']
+        }
       }
     };
   });
@@ -276,7 +286,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const userStats = currentUserEmail && users[currentUserEmail] 
     ? users[currentUserEmail] 
-    : { name: 'Visitante', email: '', location: '', instagramHandle: '', avatar: '', credits: 0, donations: 0, trades: 0, rating: 5.0, level: 'Nenhum', transactions: [] };
+    : { name: 'Visitante', email: '', location: '', instagramHandle: '', avatar: '', credits: 0, donations: 0, trades: 0, rating: 5.0, level: 'Nenhum', transactions: [], preferences: { preferredSizes: ['M'], preferredCategories: ['blusas'] } };
 
   // --- Logic ---
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
@@ -338,7 +348,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     showToast('Obrigado pela avaliação!', 'success');
   };
 
-  const signup = (userData: { name: string; email: string; location: string; instagramHandle: string }) => {
+  const signup = (userData: { name: string; email: string; location: string; instagramHandle: string; preferences?: UserPreferences }) => {
     const newUser: UserStats = { 
       ...userData, 
       avatar: '', 
@@ -347,7 +357,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       trades: 0, 
       rating: 5.0, 
       level: 'Nenhum',
-      transactions: []
+      transactions: [],
+      preferences: userData.preferences || { preferredSizes: ['M'], preferredCategories: ['blusas'] }
     };
     setUsers(prev => ({ ...prev, [userData.email]: newUser }));
     setCurrentUserEmail(userData.email);
@@ -400,7 +411,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         removePlan();
         return;
       }
-      const bonus = plan === 'Básico' ? 50 : (plan === 'Intermediário' || plan === 'Plus') ? 120 : plan === 'Premium' ? 250 : 0;
+      const bonus = plan === 'Básico' ? 50 
+        : (plan === 'Intermediário' || plan === 'Plus') ? 120 
+        : plan === 'Premium' ? 250 
+        : (plan === 'Fit' || plan === 'Maternidade' || plan === 'Transição') ? 180 
+        : 0;
       const newTransaction: Transaction = {
         id: Date.now(),
         type: 'earned',

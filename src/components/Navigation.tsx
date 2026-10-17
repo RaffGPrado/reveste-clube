@@ -15,7 +15,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentScreen, onScreenChange }
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'marketplace', label: 'Explorar', icon: Search },
-    { id: 'credits', label: 'Meus Créditos', icon: Coins },
+    { id: 'credits', label: 'Meus ReVeste Coins', icon: Coins },
     { id: 'chat', label: 'Mensagens', icon: MessageCircle },
     { id: 'profile', label: 'Meu Perfil', icon: User },
   ];

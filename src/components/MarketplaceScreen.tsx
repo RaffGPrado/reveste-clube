@@ -13,6 +13,7 @@ const MarketplaceScreen: React.FC = () => {
 
   const filters = [
     { id: 'todos', label: 'Todos' },
+    { id: 'meu-estilo', label: '✨ Meu Estilo' },
     { id: 'blusas', label: 'Blusas' },
     { id: 'calcas', label: 'Calças' },
     { id: 'vestidos', label: 'Vestidos' },
@@ -20,7 +21,16 @@ const MarketplaceScreen: React.FC = () => {
   ];
 
   const filteredItems = items.filter(item => {
-    const matchesFilter = selectedFilter === 'todos' || item.category === selectedFilter;
+    const userPreferredSizes = userStats.preferences?.preferredSizes || [];
+    const userPreferredCats = userStats.preferences?.preferredCategories || [];
+    const matchesFilter = selectedFilter === 'todos'
+      ? true
+      : selectedFilter === 'meu-estilo'
+        ? (userPreferredSizes.length > 0 || userPreferredCats.length > 0
+            ? (userPreferredSizes.length === 0 || userPreferredSizes.includes(item.size)) &&
+              (userPreferredCats.length === 0 || userPreferredCats.includes(item.category))
+            : true)
+        : item.category === selectedFilter;
     const isAvailable = item.status === 'Disponível';
     const isNotMine = item.owner !== 'Você';
     const q = searchQuery.trim().toLowerCase();
@@ -40,7 +50,7 @@ const MarketplaceScreen: React.FC = () => {
       showToast(`Sucesso! Você adquiriu: ${title}.`, 'success');
       setEvaluatingItem({ id, title, owner });
     } else {
-      showToast('Ops! Saldo de créditos insuficiente.', 'error');
+      showToast('Ops! Saldo de ReVeste Coins insuficiente.', 'error');
     }
   };
 
@@ -67,7 +77,7 @@ const MarketplaceScreen: React.FC = () => {
             <h1 className="text-3xl font-bold text-navy">Marketplace</h1>
             <div className="bg-olive/10 px-4 py-2 rounded-2xl border border-olive/20">
               <span className="text-xs text-olive font-bold uppercase tracking-wider block">Seu Saldo</span>
-              <span className="text-lg font-black text-olive">{userStats.credits} ₹</span>
+              <span className="text-lg font-black text-olive">{userStats.credits} ReVeste Coins</span>
             </div>
           </div>
           
@@ -166,7 +176,7 @@ const MarketplaceScreen: React.FC = () => {
               <div className="mt-4 flex items-center justify-between">
                 <div className="flex flex-col">
                   <span className="text-xs text-graphite/60 font-medium">Valor de troca</span>
-                  <span className="text-lg font-black text-olive leading-none">{item.credits} ₹</span>
+                  <span className="text-lg font-black text-olive leading-none">{item.credits} ReVeste Coins</span>
                 </div>
                 <div className="flex items-center space-x-1.5">
                   <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden">

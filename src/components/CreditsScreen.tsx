@@ -1,33 +1,76 @@
-import React from 'react';
-import { TrendingUp, TrendingDown, Plus, Gift, Star, Award, CreditCard, History, Check, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { TrendingUp, TrendingDown, Plus, Gift, Star, Award, CreditCard, History, Check, X, HelpCircle, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 
 const CreditsScreen: React.FC = () => {
   const { userStats, changePlan, removePlan, showToast } = useAppContext();
   const currentCredits = userStats.credits;
   const hasPlan = Boolean(userStats.level && userStats.level !== 'Nenhum' && userStats.level !== 'Sem plano');
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
   const plans = [
     {
       id: 'Básico',
       price: 'R$ 29,90',
       desc: 'Para quem está começando a desapegar.',
-      features: ['+50 créditos de bônus na hora', 'Acesso à Comunidade Digital', '1 peça grátis por mês', 'Conversão padrão de créditos', 'Logística via PAC'],
+      features: ['+50 ReVeste Coins de bônus na hora', 'Acesso à Comunidade Digital', '1 peça grátis por mês', 'Conversão padrão de ReVeste Coins', 'Logística via PAC'],
       accent: 'gray'
     },
     {
       id: 'Intermediário',
       price: 'R$ 39,90',
       desc: 'Ideal para renovar o look.',
-      features: ['+120 créditos de bônus na hora', 'Todos os benefícios do plano Básico', 'Desconto na troca de peças'],
+      features: ['+120 ReVeste Coins de bônus na hora', 'Todos os benefícios do plano Básico', 'Desconto na troca de peças'],
       accent: 'olive'
     },
     {
       id: 'Premium',
       price: 'R$ 49,90',
       desc: 'O máximo da moda circular.',
-      features: ['+250 créditos de bônus na hora', 'Todos os benefícios anteriores', 'Prioridade no atendimento', 'Acesso a marcas famosas', 'Créditos em dobro', 'Logística via Sedex'],
+      features: ['+250 ReVeste Coins de bônus na hora', 'Todos os benefícios anteriores', 'Prioridade no atendimento', 'Acesso a marcas famosas', 'ReVeste Coins em dobro', 'Logística via Sedex'],
       accent: 'yellow'
+    }
+  ];
+
+  const specialPlans = [
+    {
+      id: 'Fit',
+      tagline: 'Perda ou ganho de peso',
+      price: 'R$ 44,90',
+      desc: 'Ideal para fases de transformação física, garantindo roupas no caimento certo sem gastar fortunas renovando o guarda-roupa.',
+      features: [
+        '+180 ReVeste Coins de bônus na hora',
+        'Trocas ilimitadas de numeração e tamanho',
+        'Devolução facilitada caso a peça não vista bem',
+        'Consultoria expressa de caimento e modelagem'
+      ],
+      accent: 'olive'
+    },
+    {
+      id: 'Maternidade',
+      tagline: 'Gravidez e amamentação',
+      price: 'R$ 44,90',
+      desc: 'Acompanhe todas as fases da gestação e pós-parto com roupas confortáveis e funcionais que se adaptam ao seu momento.',
+      features: [
+        '+180 ReVeste Coins de bônus na hora',
+        'Peças adaptáveis para gestantes e lactantes',
+        'Renovação expressa por trimestre gestacional',
+        'Prioridade no envio de roupas adaptadas'
+      ],
+      accent: 'olive'
+    },
+    {
+      id: 'Transição',
+      tagline: 'Troca de estilo frequente',
+      price: 'R$ 44,90',
+      desc: 'Para quem está mudando de carreira, rotina ou quer experimentar novas estéticas sem compromisso financeiro pesado.',
+      features: [
+        '+180 ReVeste Coins de bônus na hora',
+        'Troca de estilo frequente e sem carência',
+        'Acesso prioritário a desapegos de tendência',
+        'Curadoria personalizada de combinações'
+      ],
+      accent: 'olive'
     }
   ];
 
@@ -39,11 +82,10 @@ const CreditsScreen: React.FC = () => {
       return;
     }
 
-
     setTimeout(() => {
       changePlan(plan);
       showToast(`Plano ${plan} ativado com sucesso! (Modo Simulação)`, 'success');
-    }, 2000);
+    }, 1000);
   };
 
   return (
@@ -58,8 +100,19 @@ const CreditsScreen: React.FC = () => {
               </div>
               <span className="text-sm font-black uppercase tracking-widest text-white/80">Meu Saldo</span>
             </div>
-            <h1 className="text-6xl font-black mb-2">{currentCredits} ₹</h1>
-            <p className="text-white/80 font-medium">Créditos ReVeste Clube disponíveis</p>
+            <div className="flex items-center gap-3 mb-2 flex-wrap">
+              <h1 className="text-6xl font-black">{currentCredits}</h1>
+              <span className="text-2xl font-black text-white/90">ReVeste Coins</span>
+              <button
+                type="button"
+                onClick={() => setIsHelpModalOpen(true)}
+                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95"
+                title="O que são ReVeste Coins? Clique para saber mais"
+              >
+                <HelpCircle className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-white/80 font-medium">ReVeste Coins disponíveis na sua carteira</p>
           </div>
 
           <div className="mt-12">
@@ -91,7 +144,7 @@ const CreditsScreen: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-4">
             {[
-              { icon: <Plus className="text-olive" />, title: 'Doe Roupas', desc: 'Ganhe créditos por cada peça doada.', bg: 'bg-olive/10' },
+              { icon: <Plus className="text-olive" />, title: 'Doe Roupas', desc: 'Ganhe ReVeste Coins por cada peça doada.', bg: 'bg-olive/10' },
               { icon: <Star className="text-purple-600" />, title: 'Seja Ativo', desc: 'Avaliações e engajamento dão bônus.', bg: 'bg-purple-50' },
               { icon: <Gift className="text-blue-600" />, title: 'Convide Amigos', desc: 'Ganhem vantagens juntos.', bg: 'bg-blue-50' },
             ].map((item, i) => (
@@ -177,6 +230,87 @@ const CreditsScreen: React.FC = () => {
         </div>
       </div>
 
+      {/* Seção de Planos Especiais */}
+      <div className="bg-[#1c3829]/10 border-2 border-olive/30 rounded-[3rem] p-8 md:p-12 space-y-8 relative overflow-hidden shadow-sm">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-2 bg-olive text-white px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest shadow-sm">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Planos Especiais</span>
+          </div>
+          <h2 className="text-3xl font-black text-navy">Planos Especiais</h2>
+          <p className="text-graphite font-medium">
+            Desenvolvidos para fases únicas da sua vida: perda ou ganho de peso, maternidade ou transição de estilo.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {specialPlans.map((plan) => (
+            <div
+              key={plan.id}
+              className={`bg-white rounded-[2.5rem] p-8 border-2 transition-all duration-300 flex flex-col justify-between ${userStats.level === plan.id
+                ? 'border-olive shadow-xl shadow-olive/15 scale-105 relative'
+                : 'border-olive/20 hover:border-olive/50 shadow-sm'
+                }`}
+            >
+              {userStats.level === plan.id && (
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-olive text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-md">
+                  Plano Atual
+                </div>
+              )}
+
+              <div className="space-y-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-2xl font-black text-navy">{plan.id}</h3>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 bg-olive/10 text-olive rounded-full">
+                      {plan.tagline}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline space-x-1 mt-2">
+                    <span className="text-3xl font-black text-olive">{plan.price}</span>
+                    <span className="text-graphite/60 font-bold text-sm">/mês</span>
+                  </div>
+                  <p className="text-graphite text-sm mt-3 font-medium leading-relaxed">{plan.desc}</p>
+                </div>
+
+                <ul className="space-y-3">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-center space-x-3 text-sm font-bold text-graphite/80">
+                      <div className="w-5 h-5 bg-olive/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Check className="w-3 h-3 text-olive" />
+                      </div>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {userStats.level === plan.id ? (
+                <div className="mt-8 flex flex-col gap-2">
+                  <div className="w-full py-3 bg-olive/10 text-olive text-center rounded-2xl font-black text-xs uppercase tracking-wider border border-olive/20">
+                    ✓ Plano Atual
+                  </div>
+                  <button
+                    onClick={() => removePlan()}
+                    className="w-full py-3 bg-offwhite hover:bg-red-50 text-graphite/70 hover:text-red-600 rounded-2xl font-black text-xs uppercase tracking-wider transition-all border border-gray-200 hover:border-red-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                  >
+                    <X className="w-4 h-4" />
+                    Remover
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleUpgrade(plan.id)}
+                  className="w-full mt-8 py-4 rounded-2xl font-black text-sm bg-olive text-white shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] transition-all cursor-pointer active:scale-95"
+                >
+                  ASSINAR AGORA
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Histórico */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -200,7 +334,7 @@ const CreditsScreen: React.FC = () => {
                   </div>
                 </div>
                 <span className={`text-lg font-black ${t.type === 'earned' ? 'text-olive' : 'text-red-600'}`}>
-                  {t.type === 'earned' ? '+' : '-'}{Math.abs(t.amount)} ₹
+                  {t.type === 'earned' ? '+' : '-'}{Math.abs(t.amount)} ReVeste Coins
                 </span>
               </div>
             ))
@@ -214,6 +348,49 @@ const CreditsScreen: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Modal O que são ReVeste Coins */}
+      {isHelpModalOpen && (
+        <div className="fixed inset-0 bg-navy/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-300 shadow-2xl">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-offwhite/50">
+              <div className="flex items-center space-x-3">
+                <div className="w-11 h-11 bg-olive/10 text-olive rounded-2xl flex items-center justify-center shadow-xs">
+                  <HelpCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-navy">O que são ReVeste Coins?</h2>
+                  <p className="text-xs text-graphite/60 font-bold uppercase tracking-wider">Moeda Oficial do ReVeste Clube</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsHelpModalOpen(false)} 
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+              >
+                <X className="w-6 h-6 text-graphite/40" />
+              </button>
+            </div>
+
+            <div className="p-8 space-y-6">
+              <div className="p-6 bg-olive/5 rounded-3xl border border-olive/20 text-graphite space-y-4 leading-relaxed font-medium">
+                <p className="text-base font-bold text-navy">
+                  As ReVeste Coins são a moeda circular da nossa comunidade.
+                </p>
+                <p className="text-sm text-graphite/80 leading-relaxed">
+                  Aqui no ReVeste Clube, suas roupas paradas viram ReVeste Coins para você renovar seu estilo sempre que quiser. Quanto mais você desapega e colabora, mais ReVeste Coins ganha para escolher novas peças!
+                </p>
+              </div>
+
+              <button
+                onClick={() => setIsHelpModalOpen(false)}
+                className="w-full bg-olive text-white py-4 rounded-2xl font-black text-sm shadow-lg shadow-olive/20 hover:bg-olive/90 transition-all cursor-pointer"
+              >
+                ENTENDI
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

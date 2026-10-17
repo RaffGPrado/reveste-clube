@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import fullLogo from '../assets/full_logo.jpg';
 import logo from '../assets/logo.png';
 import { AVATAR_OPTIONS } from '../data/catalog';
+
+const AVAILABLE_SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XGG'];
+const AVAILABLE_PIECES = [
+  { id: 'blusas', label: 'Blusas & Casacos' },
+  { id: 'calcas', label: 'Calças & Jeans' },
+  { id: 'vestidos', label: 'Vestidos' },
+  { id: 'acessorios', label: 'Acessórios & Bolsas' },
+];
 
 export const LoginScreen: React.FC = () => {
   const { login, signup, showToast } = useAppContext();
@@ -14,6 +22,20 @@ export const LoginScreen: React.FC = () => {
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [password, setPassword] = useState('');
+  const [preferredSizes, setPreferredSizes] = useState<string[]>(['M']);
+  const [preferredCategories, setPreferredCategories] = useState<string[]>(['blusas']);
+
+  const toggleSize = (size: string) => {
+    setPreferredSizes(prev =>
+      prev.includes(size) ? (prev.length > 1 ? prev.filter(s => s !== size) : prev) : [...prev, size]
+    );
+  };
+
+  const toggleCategory = (catId: string) => {
+    setPreferredCategories(prev =>
+      prev.includes(catId) ? (prev.length > 1 ? prev.filter(c => c !== catId) : prev) : [...prev, catId]
+    );
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +45,13 @@ export const LoginScreen: React.FC = () => {
         showToast('Usuário não encontrado! Por favor, cadastre-se.', 'error');
       }
     } else {
-      signup({ name, email, location, instagramHandle: '' });
+      signup({ 
+        name, 
+        email, 
+        location, 
+        instagramHandle: '', 
+        preferences: { preferredSizes, preferredCategories } 
+      });
       showToast(`Bem-vinda(o), ${name}! Quase lá...`, 'success');
     }
   };
@@ -40,7 +68,7 @@ export const LoginScreen: React.FC = () => {
             Sua jornada na moda <br /> sustentável começa aqui.
           </h1>
           <p className="text-white/80 text-xl max-w-md">
-            Troque peças, ganhe créditos e faça parte de uma comunidade que valoriza o planeta tanto quanto o estilo.
+            Troque peças, ganhe ReVeste Coins e faça parte de uma comunidade que valoriza o planeta tanto quanto o estilo.
           </p>
         </div>
 
@@ -163,6 +191,72 @@ export const LoginScreen: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {!isLogin && (
+              <div className="pt-3 border-t border-gray-100 space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-olive" />
+                    <span>Estilo preferido</span>
+                  </h3>
+                  <p className="text-xs text-graphite/60 font-medium">
+                    Personalize as roupas e tamanhos que você quer ver primeiro
+                  </p>
+                </div>
+
+                {/* Tamanhos de roupa */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-black text-graphite/60 uppercase tracking-wider">
+                    Tamanhos para visualizar:
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_SIZES.map(size => {
+                      const isSelected = preferredSizes.includes(size);
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => toggleSize(size)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-olive text-white border-olive shadow-sm scale-105'
+                              : 'bg-offwhite text-graphite/70 border-gray-200 hover:border-olive/40'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Peças com preferência */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-black text-graphite/60 uppercase tracking-wider">
+                    Peças de sua preferência:
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_PIECES.map(piece => {
+                      const isSelected = preferredCategories.includes(piece.id);
+                      return (
+                        <button
+                          key={piece.id}
+                          type="button"
+                          onClick={() => toggleCategory(piece.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-olive text-white border-olive shadow-sm'
+                              : 'bg-offwhite text-graphite/70 border-gray-200 hover:border-olive/40'
+                          }`}
+                        >
+                          {piece.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <button
               type="submit"

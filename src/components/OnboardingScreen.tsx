@@ -22,14 +22,14 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
     {
       icon: <Recycle className="w-16 h-16 md:w-20 md:h-20 text-olive" />,
       title: "Doe suas roupas",
-      description: "Transforme peças que você não usa mais em créditos para novas descobertas. É moda circular na prática.",
+      description: "Transforme peças que você não usa mais em ReVeste Coins para novas descobertas. É moda circular na prática.",
       color: "bg-olive/10",
       accent: "text-olive"
     },
     {
       icon: <Coins className="w-16 h-16 md:w-20 md:h-20 text-yellow-500" />,
-      title: "Ganhe créditos",
-      description: "Cada peça doada te rende créditos. Quanto melhor o estado da peça, mais você ganha para trocar.",
+      title: "Ganhe ReVeste Coins",
+      description: "Cada peça doada te rende ReVeste Coins. Quanto melhor o estado da peça, mais você ganha para trocar.",
       color: "bg-yellow-50",
       accent: "text-yellow-600"
     },

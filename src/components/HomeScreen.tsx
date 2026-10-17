@@ -30,7 +30,7 @@ const HomeScreen: React.FC = () => {
       showToast('Troca solicitada com sucesso!', 'success');
       setCurrentScreen('chat'); // Redirecionar para o chat para combinar
     } else {
-      showToast('Créditos insuficientes para esta troca.', 'error');
+      showToast('ReVeste Coins insuficientes para esta troca.', 'error');
     }
   };
 
@@ -76,7 +76,7 @@ const HomeScreen: React.FC = () => {
         <div className="bg-olive rounded-3xl p-6 text-white shadow-lg shadow-olive/20 flex justify-between items-center relative overflow-hidden group">
           <div className="relative z-10">
             <p className="text-white/80 text-sm font-medium mb-1">Seu Saldo</p>
-            <h3 className="text-3xl font-bold">{userStats.credits} Créditos</h3>
+            <h3 className="text-3xl font-bold">{userStats.credits} ReVeste Coins</h3>
             <button 
               onClick={() => setCurrentScreen('credits')}
               className="mt-4 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-sm transition-colors flex items-center space-x-2">
@@ -144,7 +144,7 @@ const HomeScreen: React.FC = () => {
                 </button>
                 <div className="absolute bottom-4 left-4">
                   <span className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-olive shadow-sm">
-                    {item.credits} Créditos
+                    {item.credits} ReVeste Coins
                   </span>
                 </div>
               </div>

@@ -1,7 +1,15 @@
-import React, { useState, useRef } from 'react';
-import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut, Upload, Check } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut, Upload, Check, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { CLOTHING_CATALOG_BY_CATEGORY, compressImageFile, getAvatarBySeed } from '../data/catalog';
+
+const AVAILABLE_SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XGG'];
+const AVAILABLE_PIECES = [
+  { id: 'blusas', label: 'Blusas & Casacos' },
+  { id: 'calcas', label: 'Calças & Jeans' },
+  { id: 'vestidos', label: 'Vestidos' },
+  { id: 'acessorios', label: 'Acessórios & Bolsas' },
+];
 
 const ProfileScreen: React.FC = () => {
   const { items, userStats, addDonation, evaluations, updateUserStats, logout, setIsAvatarSelecting, showToast, removePlan } = useAppContext();
@@ -77,8 +85,38 @@ const ProfileScreen: React.FC = () => {
   const [editData, setEditData] = useState({
     name: userStats.name,
     location: userStats.location,
-    instagramHandle: userStats.instagramHandle
+    instagramHandle: userStats.instagramHandle,
+    preferredSizes: userStats.preferences?.preferredSizes || ['M'],
+    preferredCategories: userStats.preferences?.preferredCategories || ['blusas']
   });
+
+  useEffect(() => {
+    setEditData({
+      name: userStats.name,
+      location: userStats.location,
+      instagramHandle: userStats.instagramHandle,
+      preferredSizes: userStats.preferences?.preferredSizes || ['M'],
+      preferredCategories: userStats.preferences?.preferredCategories || ['blusas']
+    });
+  }, [userStats]);
+
+  const toggleEditSize = (size: string) => {
+    setEditData(prev => ({
+      ...prev,
+      preferredSizes: prev.preferredSizes.includes(size)
+        ? (prev.preferredSizes.length > 1 ? prev.preferredSizes.filter(s => s !== size) : prev.preferredSizes)
+        : [...prev.preferredSizes, size]
+    }));
+  };
+
+  const toggleEditCategory = (catId: string) => {
+    setEditData(prev => ({
+      ...prev,
+      preferredCategories: prev.preferredCategories.includes(catId)
+        ? (prev.preferredCategories.length > 1 ? prev.preferredCategories.filter(c => c !== catId) : prev.preferredCategories)
+        : [...prev.preferredCategories, catId]
+    }));
+  };
 
   const myItems = items.filter(item => item.owner === 'Você');
 
@@ -100,7 +138,16 @@ const ProfileScreen: React.FC = () => {
 
   const handleEditSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateUserStats(editData);
+    updateUserStats({
+      name: editData.name,
+      location: editData.location,
+      instagramHandle: editData.instagramHandle,
+      preferences: {
+        preferredSizes: editData.preferredSizes,
+        preferredCategories: editData.preferredCategories
+      }
+    });
+    showToast('Perfil e estilo preferido atualizados!', 'success');
     setIsEditModalOpen(false);
   };
 
@@ -162,6 +209,16 @@ const ProfileScreen: React.FC = () => {
                   <MapPin className="w-4 h-4 text-olive" />
                   {userStats.location || 'Brasil'}
                 </p>
+                {userStats.preferences && (
+                  <button
+                    onClick={() => setIsEditModalOpen(true)}
+                    className="flex items-center gap-1.5 text-xs font-bold text-olive bg-olive/10 hover:bg-olive/20 px-3 py-1 rounded-full transition-colors cursor-pointer border border-olive/20"
+                    title="Editar preferências de estilo"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-olive" />
+                    <span>Estilo: Tam {userStats.preferences.preferredSizes?.join(', ') || 'M'}</span>
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center space-x-4 pt-2">
@@ -176,14 +233,14 @@ const ProfileScreen: React.FC = () => {
             <div className="flex gap-3 mb-2">
               <button
                 onClick={() => setIsEditModalOpen(true)}
-                className="flex-1 md:flex-none px-8 py-4 bg-navy text-white rounded-2xl font-black text-sm flex items-center justify-center space-x-2 hover:bg-navy/90 transition-all shadow-lg shadow-navy/10 active:scale-95"
+                className="flex-1 md:flex-none px-8 py-4 bg-navy text-white rounded-2xl font-black text-sm flex items-center justify-center space-x-2 hover:bg-navy/90 transition-all shadow-lg shadow-navy/10 active:scale-95 cursor-pointer"
               >
                 <Edit3 className="w-4 h-4" />
                 <span>Editar Perfil</span>
               </button>
               <button
                 onClick={() => setIsSettingsModalOpen(true)}
-                className="p-4 bg-offwhite rounded-2xl text-navy hover:bg-gray-100 transition-colors border border-gray-100 active:scale-95"
+                className="p-4 bg-offwhite rounded-2xl text-navy hover:bg-gray-100 transition-colors border border-gray-100 active:scale-95 cursor-pointer"
               >
                 <Settings className="w-6 h-6" />
               </button>
@@ -195,7 +252,7 @@ const ProfileScreen: React.FC = () => {
       {/* Stats Dashboard */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Créditos', value: userStats.credits, color: 'text-olive', bg: 'bg-olive/10' },
+          { label: 'ReVeste Coins', value: userStats.credits, color: 'text-olive', bg: 'bg-olive/10' },
           { label: 'Doações', value: userStats.donations, color: 'text-navy', bg: 'bg-navy/10' },
           { label: 'Trocas', value: userStats.trades, color: 'text-navy', bg: 'bg-navy/10' },
           { label: 'Seguidores', value: '0', color: 'text-navy', bg: 'bg-navy/10' },
@@ -262,7 +319,7 @@ const ProfileScreen: React.FC = () => {
                     <div className="p-5 flex justify-between items-center bg-white border-t border-gray-50">
                       <div>
                         <h4 className="font-black text-navy">{item.title}</h4>
-                        <span className="text-olive font-black text-sm">{item.credits} ₹</span>
+                        <span className="text-olive font-black text-sm">{item.credits} ReVeste Coins</span>
                       </div>
                       <button className="p-2 bg-offwhite rounded-xl hover:bg-gray-100 transition-colors">
                         <ChevronRight className="w-5 h-5 text-graphite/40" />
@@ -454,11 +511,11 @@ const ProfileScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* 5. Condição e Créditos */}
+              {/* 5. Condição e ReVeste Coins */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Condição da Peça</label>
-                  <span className="text-xs font-black text-olive">Valor: {formData.credits} Créditos (₹)</span>
+                  <span className="text-xs font-black text-olive">Valor: {formData.credits} ReVeste Coins</span>
                 </div>
                 <div className="flex gap-2">
                   {['Nova', 'Excelente', 'Muito bom'].map(c => (
@@ -479,7 +536,7 @@ const ProfileScreen: React.FC = () => {
                 type="submit"
                 className="w-full bg-olive text-white py-4 rounded-2xl font-black text-base md:text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
               >
-                PUBLICAR E GANHAR +{formData.credits} CRÉDITOS
+                PUBLICAR E GANHAR +{formData.credits} REVESTE COINS
               </button>
             </form>
           </div>
@@ -531,9 +588,74 @@ const ProfileScreen: React.FC = () => {
                 />
               </div>
 
+              {/* Estilo Preferido */}
+              <div className="pt-4 border-t border-gray-100 space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-olive" />
+                    <span>Estilo preferido</span>
+                  </h3>
+                  <p className="text-xs text-graphite/60 font-medium">
+                    Escolha os tamanhos e tipos de peças que você prefere ver no clube
+                  </p>
+                </div>
+
+                {/* Tamanhos de roupa */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-black text-graphite/60 uppercase tracking-wider">
+                    Tamanhos para visualizar:
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_SIZES.map(size => {
+                      const isSelected = editData.preferredSizes.includes(size);
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => toggleEditSize(size)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-olive text-white border-olive shadow-sm scale-105'
+                              : 'bg-offwhite text-graphite/70 border-gray-200 hover:border-olive/40'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Peças com preferência */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-black text-graphite/60 uppercase tracking-wider">
+                    Peças de sua preferência:
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_PIECES.map(piece => {
+                      const isSelected = editData.preferredCategories.includes(piece.id);
+                      return (
+                        <button
+                          key={piece.id}
+                          type="button"
+                          onClick={() => toggleEditCategory(piece.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-olive text-white border-olive shadow-sm'
+                              : 'bg-offwhite text-graphite/70 border-gray-200 hover:border-olive/40'
+                          }`}
+                        >
+                          {piece.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="submit"
-                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all"
+                className="w-full bg-olive text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-olive/20 hover:bg-olive/90 hover:translate-y-[-2px] active:translate-y-0 transition-all cursor-pointer"
               >
                 SALVAR ALTERAÇÕES
               </button>
@@ -574,6 +696,22 @@ const ProfileScreen: React.FC = () => {
                   </span>
                 </button>
               )}
+
+              <button
+                onClick={() => {
+                  setIsSettingsModalOpen(false);
+                  setIsEditModalOpen(true);
+                }}
+                className="w-full p-5 bg-offwhite rounded-2xl border border-gray-100 flex items-center gap-4 hover:bg-olive/10 hover:border-olive/20 hover:text-olive transition-all group cursor-pointer"
+              >
+                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-olive group-hover:bg-olive group-hover:text-white transition-colors">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div className="text-left flex-1">
+                  <p className="font-black text-sm uppercase">Estilo Preferido</p>
+                  <p className="text-[10px] font-bold text-graphite/40 uppercase">Tamanhos e peças favoritas</p>
+                </div>
+              </button>
 
               <button
                 onClick={handleResetApp}
