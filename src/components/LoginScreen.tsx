@@ -34,7 +34,7 @@ export const LoginScreen: React.FC = () => {
 
   const toggleCategory = (catId: string) => {
     setPreferredCategories(prev =>
-      prev.includes(catId) ? (prev.length > 1 ? prev.filter(c => c !== catId) : prev) : [...prev, catId]
+      prev.includes(catId) ? prev.filter(c => c !== catId) : [...prev, catId]
     );
   };
 

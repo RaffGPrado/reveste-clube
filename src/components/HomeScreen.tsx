@@ -8,11 +8,18 @@ const HomeScreen: React.FC = () => {
 
   const unreadCount = chats.reduce((sum, chat) => sum + (chat.unread || 0), 0);
 
-  // Featured items: available items not owned by "Você", filtered by searchQuery
+  // Featured items: available items not owned by "Você", filtered by preferences and searchQuery
   const featuredItems = items
     .filter(item => {
       const isAvailable = item.status === 'Disponível' && item.owner !== 'Você';
       if (!isAvailable) return false;
+
+      // Se desmarcou o tipo de peça no estilo preferido, ela não aparece
+      const userPreferredCats = userStats.preferences?.preferredCategories;
+      if (userPreferredCats && userPreferredCats.length > 0 && !userPreferredCats.includes(item.category)) {
+        return false;
+      }
+
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (

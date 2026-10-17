@@ -22,17 +22,21 @@ const MarketplaceScreen: React.FC = () => {
 
   const filteredItems = items.filter(item => {
     const userPreferredSizes = userStats.preferences?.preferredSizes || [];
-    const userPreferredCats = userStats.preferences?.preferredCategories || [];
+    const userPreferredCats = userStats.preferences?.preferredCategories;
+    const isOwner = item.owner === 'Você';
+
+    // Regra: se o usuário desmarcou o tipo de peça, ela NÃO aparece, a menos que ele seja o próprio dono da roupa
+    const categoryMatches = !userPreferredCats || userPreferredCats.length === 0 || userPreferredCats.includes(item.category) || isOwner;
+    if (!categoryMatches) return false;
+
+    // Filtro por abas
     const matchesFilter = selectedFilter === 'todos'
       ? true
       : selectedFilter === 'meu-estilo'
-        ? (userPreferredSizes.length > 0 || userPreferredCats.length > 0
-            ? (userPreferredSizes.length === 0 || userPreferredSizes.includes(item.size)) &&
-              (userPreferredCats.length === 0 || userPreferredCats.includes(item.category))
-            : true)
+        ? (userPreferredSizes.length === 0 || userPreferredSizes.includes(item.size) || isOwner)
         : item.category === selectedFilter;
+
     const isAvailable = item.status === 'Disponível';
-    const isNotMine = item.owner !== 'Você';
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -41,7 +45,8 @@ const MarketplaceScreen: React.FC = () => {
       item.condition.toLowerCase().includes(q) ||
       item.size.toLowerCase().includes(q) ||
       item.category.toLowerCase().includes(q);
-    return matchesFilter && isAvailable && isNotMine && matchesSearch;
+
+    return matchesFilter && isAvailable && matchesSearch;
   });
 
   const handleTrade = (id: number, title: string, owner: string) => {
@@ -139,7 +144,7 @@ const MarketplaceScreen: React.FC = () => {
                 <Heart className={`w-5 h-5 ${item.liked ? 'text-red-500 fill-current' : ''}`} />
               </button>
               
-              <div className="absolute top-4 left-4">
+              <div className="absolute top-4 left-4 flex gap-1.5 items-center">
                 <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full ${
                   item.condition === 'Nova' ? 'bg-olive text-white' :
                   item.condition === 'Excelente' ? 'bg-navy text-white' :
@@ -147,16 +152,27 @@ const MarketplaceScreen: React.FC = () => {
                 }`}>
                   {item.condition}
                 </span>
+                {item.owner === 'Você' && (
+                  <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-full bg-olive text-white shadow-sm border border-white/20">
+                    Sua Peça
+                  </span>
+                )}
               </div>
 
               <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                <button 
-                  onClick={() => handleTrade(item.id, item.title, item.owner)}
-                  className="w-full bg-olive text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-olive/90 transition-colors"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Trocar Agora</span>
-                </button>
+                {item.owner === 'Você' ? (
+                  <div className="w-full bg-white/95 text-navy py-3 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-md">
+                    <span>Sua peça no clube</span>
+                  </div>
+                ) : (
+                  <button 
+                    onClick={() => handleTrade(item.id, item.title, item.owner)}
+                    className="w-full bg-olive text-white py-3 rounded-xl font-bold flex items-center justify-center space-x-2 hover:bg-olive/90 transition-colors cursor-pointer"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Trocar Agora</span>
+                  </button>
+                )}
               </div>
             </div>
 

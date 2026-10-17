@@ -113,7 +113,7 @@ const ProfileScreen: React.FC = () => {
     setEditData(prev => ({
       ...prev,
       preferredCategories: prev.preferredCategories.includes(catId)
-        ? (prev.preferredCategories.length > 1 ? prev.preferredCategories.filter(c => c !== catId) : prev.preferredCategories)
+        ? prev.preferredCategories.filter(c => c !== catId)
         : [...prev.preferredCategories, catId]
     }));
   };
