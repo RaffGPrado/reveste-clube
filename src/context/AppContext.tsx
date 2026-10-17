@@ -37,7 +37,7 @@ export interface UserStats {
   name: string;
   email: string;
   location: string;
-  instagramHandle: string;
+  instagramHandle?: string;
   avatar: string;
   credits: number;
   donations: number;
@@ -99,7 +99,7 @@ interface AppContextType {
   submitEvaluation: (evaluation: Omit<Evaluation, 'id' | 'date'>) => void;
   updateUserStats: (stats: Partial<UserStats>) => void;
   login: (email: string) => boolean;
-  signup: (userData: { name: string; email: string; location: string; instagramHandle: string; preferences?: UserPreferences }) => void;
+  signup: (userData: { name: string; email: string; location: string; instagramHandle?: string; preferences?: UserPreferences }) => void;
   setAvatar: (avatarUrl: string) => void;
   changePlan: (plan: string) => void;
   removePlan: () => void;
@@ -348,9 +348,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     showToast('Obrigado pela avaliação!', 'success');
   };
 
-  const signup = (userData: { name: string; email: string; location: string; instagramHandle: string; preferences?: UserPreferences }) => {
+  const signup = (userData: { name: string; email: string; location: string; instagramHandle?: string; preferences?: UserPreferences }) => {
     const newUser: UserStats = { 
       ...userData, 
+      instagramHandle: userData.instagramHandle || '',
       avatar: '', 
       credits: 0, 
       donations: 0, 

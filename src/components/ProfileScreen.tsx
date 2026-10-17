@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut, Upload, Check, Sparkles } from 'lucide-react';
+import { Settings, Star, Award, Camera, Edit3, Plus, Grid, List, ChevronRight, X, MapPin, RefreshCcw, LogOut, Upload, Check, Sparkles, Instagram } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { CLOTHING_CATALOG_BY_CATEGORY, compressImageFile, getAvatarBySeed } from '../data/catalog';
 
@@ -209,6 +209,12 @@ const ProfileScreen: React.FC = () => {
                   <MapPin className="w-4 h-4 text-olive" />
                   {userStats.location || 'Brasil'}
                 </p>
+                {userStats.instagramHandle && (
+                  <p className="text-graphite/60 font-bold text-sm flex items-center gap-1.5">
+                    <Instagram className="w-4 h-4 text-pink-600" />
+                    <span>@{userStats.instagramHandle.replace('@', '')}</span>
+                  </p>
+                )}
                 {userStats.preferences && (
                   <button
                     onClick={() => setIsEditModalOpen(true)}
@@ -578,10 +584,13 @@ const ProfileScreen: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black text-graphite/60 uppercase tracking-widest ml-1">Instagram (@)</label>
+                <div className="flex justify-between items-center px-1">
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest">Instagram (@)</label>
+                  <span className="text-[10px] font-bold text-graphite/40 uppercase tracking-wider">Opcional</span>
+                </div>
                 <input
-                  required
                   type="text"
+                  placeholder="@seuperfil (opcional)"
                   className="w-full px-5 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
                   value={editData.instagramHandle}
                   onChange={e => setEditData({ ...editData, instagramHandle: e.target.value })}

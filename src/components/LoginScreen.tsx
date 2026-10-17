@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin, Sparkles } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, User, MapPin, Sparkles, Instagram } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import fullLogo from '../assets/full_logo.jpg';
 import logo from '../assets/logo.png';
@@ -21,6 +21,7 @@ export const LoginScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
+  const [instagramHandle, setInstagramHandle] = useState('');
   const [password, setPassword] = useState('');
   const [preferredSizes, setPreferredSizes] = useState<string[]>(['M']);
   const [preferredCategories, setPreferredCategories] = useState<string[]>(['blusas']);
@@ -49,7 +50,7 @@ export const LoginScreen: React.FC = () => {
         name, 
         email, 
         location, 
-        instagramHandle: '', 
+        instagramHandle: instagramHandle.trim(), 
         preferences: { preferredSizes, preferredCategories } 
       });
       showToast(`Bem-vinda(o), ${name}! Quase lá...`, 'success');
@@ -164,6 +165,25 @@ export const LoginScreen: React.FC = () => {
                     required
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {!isLogin && (
+              <div className="space-y-1">
+                <div className="flex justify-between items-center px-1">
+                  <label className="text-xs font-black text-graphite/60 uppercase tracking-widest">Instagram (@)</label>
+                  <span className="text-[10px] font-bold text-graphite/40 uppercase tracking-wider">Opcional</span>
+                </div>
+                <div className="relative group">
+                  <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 text-graphite/60 w-5 h-5 group-focus-within:text-olive transition-colors" />
+                  <input
+                    type="text"
+                    placeholder="@seuperfil (opcional)"
+                    className="w-full pl-12 pr-4 py-4 bg-offwhite border-2 border-transparent rounded-2xl focus:bg-white focus:border-olive focus:outline-none transition-all font-medium"
+                    value={instagramHandle}
+                    onChange={(e) => setInstagramHandle(e.target.value)}
                   />
                 </div>
               </div>
