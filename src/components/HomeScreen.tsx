@@ -20,6 +20,12 @@ const HomeScreen: React.FC = () => {
         return false;
       }
 
+      // Se desmarcou o tamanho de peça no estilo preferido, ela não aparece
+      const userPreferredSizes = userStats.preferences?.preferredSizes;
+      if (userPreferredSizes && userPreferredSizes.length > 0 && item.size !== 'Único' && !userPreferredSizes.includes(item.size)) {
+        return false;
+      }
+
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (

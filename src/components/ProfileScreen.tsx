@@ -104,7 +104,7 @@ const ProfileScreen: React.FC = () => {
     setEditData(prev => ({
       ...prev,
       preferredSizes: prev.preferredSizes.includes(size)
-        ? (prev.preferredSizes.length > 1 ? prev.preferredSizes.filter(s => s !== size) : prev.preferredSizes)
+        ? prev.preferredSizes.filter(s => s !== size)
         : [...prev.preferredSizes, size]
     }));
   };
@@ -147,7 +147,6 @@ const ProfileScreen: React.FC = () => {
         preferredCategories: editData.preferredCategories
       }
     });
-    showToast('Perfil e estilo preferido atualizados!', 'success');
     setIsEditModalOpen(false);
   };
 

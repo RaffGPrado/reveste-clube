@@ -21,7 +21,7 @@ const MarketplaceScreen: React.FC = () => {
   ];
 
   const filteredItems = items.filter(item => {
-    const userPreferredSizes = userStats.preferences?.preferredSizes || [];
+    const userPreferredSizes = userStats.preferences?.preferredSizes;
     const userPreferredCats = userStats.preferences?.preferredCategories;
     const isOwner = item.owner === 'Você';
 
@@ -29,12 +29,14 @@ const MarketplaceScreen: React.FC = () => {
     const categoryMatches = !userPreferredCats || userPreferredCats.length === 0 || userPreferredCats.includes(item.category) || isOwner;
     if (!categoryMatches) return false;
 
+    // Regra: se o usuário desmarcou o tamanho de peça, ela NÃO aparece, a menos que ele seja o próprio dono da roupa
+    const sizeMatches = !userPreferredSizes || userPreferredSizes.length === 0 || item.size === 'Único' || userPreferredSizes.includes(item.size) || isOwner;
+    if (!sizeMatches) return false;
+
     // Filtro por abas
-    const matchesFilter = selectedFilter === 'todos'
+    const matchesFilter = selectedFilter === 'todos' || selectedFilter === 'meu-estilo'
       ? true
-      : selectedFilter === 'meu-estilo'
-        ? (userPreferredSizes.length === 0 || userPreferredSizes.includes(item.size) || isOwner)
-        : item.category === selectedFilter;
+      : item.category === selectedFilter;
 
     const isAvailable = item.status === 'Disponível';
     const q = searchQuery.trim().toLowerCase();

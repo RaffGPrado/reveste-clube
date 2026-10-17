@@ -28,7 +28,7 @@ export const LoginScreen: React.FC = () => {
 
   const toggleSize = (size: string) => {
     setPreferredSizes(prev =>
-      prev.includes(size) ? (prev.length > 1 ? prev.filter(s => s !== size) : prev) : [...prev, size]
+      prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
     );
   };
 
@@ -53,7 +53,6 @@ export const LoginScreen: React.FC = () => {
         instagramHandle: instagramHandle.trim(), 
         preferences: { preferredSizes, preferredCategories } 
       });
-      showToast(`Bem-vinda(o), ${name}! Quase lá...`, 'success');
     }
   };
 
